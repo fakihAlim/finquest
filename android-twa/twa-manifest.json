@@ -1,7 +1,7 @@
 {
     "packageId": "id.my.yodi.finquest",
     "host": "yodi.my.id",
-    "name": "FinQuest Kids",
+    "name": "FinQuest",
     "launcherName": "FinQuest",
     "display": "standalone",
     "themeColor": "#0F5C5C",

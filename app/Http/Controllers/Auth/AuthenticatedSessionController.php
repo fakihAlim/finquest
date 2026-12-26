@@ -87,31 +87,52 @@ class AuthenticatedSessionController extends Controller
 
     public function storeChild(LoginChildRequest $request): RedirectResponse
     {
-        $code = Str::upper(trim($request->validated('family_code')));
+        $rawCode = trim((string) ($request->validated('family_code') ?? ''));
         $username = Str::lower(trim($request->validated('username')));
         $pin = $request->validated('pin');
 
-        $family = Family::query()
-            ->where('family_code', $code)
-            ->where('status', 'active')
-            ->first();
+        if ($rawCode !== '') {
+            $code = Str::upper($rawCode);
+            $family = Family::query()
+                ->where('family_code', $code)
+                ->where('status', 'active')
+                ->first();
 
-        if ($family === null) {
-            throw ValidationException::withMessages([
-                'family_code' => 'Kode keluarga, username, atau PIN tidak valid.',
-            ]);
+            if ($family === null) {
+                throw ValidationException::withMessages([
+                    'family_code' => 'Kode keluarga, username, atau PIN tidak valid.',
+                ]);
+            }
+
+            $player = PlayerProfile::query()
+                ->with('user')
+                ->where('family_id', $family->id)
+                ->where('login_username', $username)
+                ->where('status', 'active')
+                ->first();
+            $errorField = 'family_code';
+        } else {
+            $candidates = PlayerProfile::query()
+                ->with(['user', 'family'])
+                ->where('login_username', $username)
+                ->where('status', 'active')
+                ->whereHas('family', fn ($q) => $q->where('status', 'active'))
+                ->get();
+
+            if ($candidates->count() > 1) {
+                throw ValidationException::withMessages([
+                    'username' => 'Username ini terdaftar di lebih dari satu keluarga. Hubungi orang tua Anda.',
+                ]);
+            }
+
+            $player = $candidates->first();
+            $family = $player?->family;
+            $errorField = 'username';
         }
 
-        $player = PlayerProfile::query()
-            ->with('user')
-            ->where('family_id', $family->id)
-            ->where('login_username', $username)
-            ->where('status', 'active')
-            ->first();
-
-        if ($player === null || $player->user === null || ! $player->user->isActive()) {
+        if ($player === null || $family === null || $player->user === null || ! $player->user->isActive()) {
             throw ValidationException::withMessages([
-                'family_code' => 'Kode keluarga, username, atau PIN tidak valid.',
+                $errorField => 'Username atau PIN tidak sesuai.',
             ]);
         }
 
@@ -124,7 +145,7 @@ class AuthenticatedSessionController extends Controller
 
         if (! $isActiveChildMember || ! Hash::check($pin, $player->user->password)) {
             throw ValidationException::withMessages([
-                'family_code' => 'Kode keluarga, username, atau PIN tidak valid.',
+                $errorField => 'Username atau PIN tidak sesuai.',
             ]);
         }
 

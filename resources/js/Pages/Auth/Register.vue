@@ -10,7 +10,6 @@ const form = useForm({
     email: '',
     password: '',
     password_confirmation: '',
-    accept_privacy: false,
 });
 
 const submit = () => {
@@ -28,14 +27,13 @@ const submit = () => {
                 <img :src="bannerSrc" alt="Buat Family World" class="h-full w-full object-cover object-center" />
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0f5c5c]/80 via-[#0f5c5c]/25 to-transparent" />
                 <div class="absolute bottom-3 left-6 right-6 text-white">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#fde68a]">Gratis · Tanpa Verifikasi Email</p>
                     <h1 class="text-xl font-extrabold tracking-tight">Daftar Akun Orang Tua</h1>
                 </div>
             </div>
 
             <div class="p-6 sm:p-7">
             <p class="text-sm text-[var(--color-ink-muted)]">
-                Setelah mendaftar, Anda dapat langsung membuat Family World dan akun anak tanpa menunggu verifikasi email.
+                Buat akun untuk mulai mengelola Family World dan akun anak.
             </p>
 
             <form class="mt-6 space-y-4" @submit.prevent="submit" novalidate>
@@ -96,23 +94,6 @@ const submit = () => {
                         required
                         class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3.5 text-sm text-[var(--color-ink)]"
                     />
-                </div>
-
-                <div class="rounded-xl bg-[var(--color-surface-muted)] p-3.5">
-                    <label for="accept_privacy" class="flex items-start gap-3 text-sm text-[var(--color-ink)]">
-                        <input
-                            id="accept_privacy"
-                            v-model="form.accept_privacy"
-                            type="checkbox"
-                            class="mt-1 h-4 w-4 rounded border-[var(--color-line)] accent-[var(--color-brand)]"
-                        />
-                        <span>
-                            Saya adalah orang tua/wali yang menyetujui kebijakan privasi v1.0 dan memahami bahwa saldo VRp hanya untuk simulasi edukasi.
-                        </span>
-                    </label>
-                    <p v-if="form.errors.accept_privacy" role="alert" class="mt-1.5 text-xs font-medium text-[var(--color-danger)]">
-                        {{ form.errors.accept_privacy }}
-                    </p>
                 </div>
 
                 <button

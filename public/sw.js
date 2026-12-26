@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finquest-static-v3';
+const CACHE_NAME = 'finquest-static-v4';
 const BASE_PATH = new URL(self.registration.scope).pathname.replace(/\/$/, '');
 const OFFLINE_URL = `${BASE_PATH}/offline.html`;
 

@@ -25,7 +25,7 @@ class StoreChildRequest extends FormRequest
             'pin' => ['required', 'string', 'min:4', 'max:32'],
             'avatar_key' => ['required', 'string', Rule::in($avatarKeys)],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
-            'consent_accepted' => ['accepted'],
+            'consent_accepted' => ['nullable', 'boolean'],
         ];
     }
 

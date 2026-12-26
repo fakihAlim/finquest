@@ -27,12 +27,11 @@ const form = useForm({
     login_username: '',
     pin: '',
     avatar_key: props.avatars[0]?.key || 'penjelajah_1',
-    consent_accepted: false,
 });
 
 const submit = () => {
     form.post(route('parent.players.store'), {
-        onSuccess: () => form.reset('display_name', 'login_username', 'pin', 'consent_accepted'),
+        onSuccess: () => form.reset('display_name', 'login_username', 'pin'),
     });
 };
 </script>
@@ -43,11 +42,7 @@ const submit = () => {
         <div class="border-b border-[var(--color-line)] pb-5">
             <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Akun Anak</h1>
             <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
-                Bagikan Kode Keluarga
-                <strong class="rounded bg-[var(--color-accent-soft)] px-2 py-0.5 font-bold tracking-wider text-[var(--color-accent)] tabular-nums">
-                    {{ family.family_code }}
-                </strong>
-                bersama username dan PIN untuk login anak di halaman Login Anak.
+                Akun yang dibuat di sini otomatis terhubung ke <strong>{{ family.name }}</strong>. Anak cukup masuk dengan <strong>username</strong> dan <strong>PIN</strong>.
             </p>
         </div>
 
@@ -129,27 +124,10 @@ const submit = () => {
                         </p>
                     </fieldset>
 
-                    <div class="rounded-xl bg-[var(--color-surface-muted)] p-3.5">
-                        <label for="consent_accepted" class="flex items-start gap-2.5 text-xs leading-relaxed text-[var(--color-ink)]">
-                            <input
-                                id="consent_accepted"
-                                v-model="form.consent_accepted"
-                                type="checkbox"
-                                class="mt-0.5 h-4 w-4 rounded border-[var(--color-line)] accent-[var(--color-brand)]"
-                            />
-                            <span>
-                                Saya menyetujui pembuatan akun anak ini sesuai kebijakan privasi v{{ policyVersion }} tanpa mengumpulkan email anak.
-                            </span>
-                        </label>
-                        <p v-if="form.errors.consent_accepted" role="alert" class="mt-1.5 text-xs font-medium text-[var(--color-danger)]">
-                            {{ form.errors.consent_accepted }}
-                        </p>
-                    </div>
-
                     <button
                         type="submit"
                         :disabled="form.processing"
-                        class="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
+                        class="fq-btn inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
                     >
                         {{ form.processing ? 'Membuat akun...' : 'Buat Akun Anak' }}
                     </button>

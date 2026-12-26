@@ -21,7 +21,7 @@ class RegisterParentRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:191', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
-            'accept_privacy' => ['accepted'],
+            'accept_privacy' => ['nullable', 'boolean'],
         ];
     }
 

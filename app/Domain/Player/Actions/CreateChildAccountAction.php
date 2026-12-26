@@ -39,13 +39,12 @@ class CreateChildAccountAction
         $username = Str::lower(trim($data['login_username']));
 
         $usernameTaken = PlayerProfile::query()
-            ->where('family_id', $family->id)
             ->where('login_username', $username)
             ->exists();
 
         if ($usernameTaken) {
             throw ValidationException::withMessages([
-                'login_username' => 'Username anak ini sudah digunakan di keluarga Anda.',
+                'login_username' => 'Username anak ini sudah digunakan. Silakan pilih username lain.',
             ]);
         }
 

@@ -7,7 +7,7 @@
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        <meta name="apple-mobile-web-app-title" content="FinQuest Kids">
+        <meta name="apple-mobile-web-app-title" content="FinQuest">
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/icon-192.png') }}">
         <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('icons/apple-touch-icon.png') }}">
@@ -21,7 +21,7 @@
                 document.documentElement.dataset.motion = 'on';
             }
         </script>
-        <title inertia>{{ config('app.name', 'FinQuest Kids') }}</title>
+        <title inertia>{{ config('app.name', 'FinQuest') }}</title>
         @routes
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @inertiaHead

@@ -140,6 +140,45 @@ class FoundationAuthAndIsolationTest extends TestCase
         $this->assertAuthenticatedAs($childUser);
     }
 
+    public function test_child_can_login_with_username_and_pin_only_and_username_is_globally_unique(): void
+    {
+        $parentA = User::factory()->create();
+        $familyA = app(CreateFamilyAction::class)->execute($parentA, 'Keluarga Satu');
+        $player = app(CreateChildAccountAction::class)->execute($parentA, $familyA, [
+            'display_name' => 'Kirana',
+            'login_username' => 'kirana_unik',
+            'pin' => '1234',
+            'avatar_key' => 'penjelajah_1',
+        ]);
+
+        // Login hanya memakai username + PIN (tanpa kode keluarga).
+        $response = $this->post('/child/login', [
+            'username' => 'KIRANA_UNIK',
+            'pin' => '1234',
+        ]);
+        $response->assertRedirect(route('play.world'));
+        $this->assertAuthenticatedAs($player->user);
+        $this->post('/logout');
+
+        // PIN salah tanpa kode keluarga mengembalikan error pada field username.
+        $badPin = $this->post('/child/login', [
+            'username' => 'kirana_unik',
+            'pin' => '9999',
+        ]);
+        $badPin->assertSessionHasErrors('username');
+        $this->assertGuest();
+
+        // Keluarga lain tidak boleh memakai username anak yang sama.
+        $parentB = User::factory()->create();
+        $familyB = app(CreateFamilyAction::class)->execute($parentB, 'Keluarga Dua');
+        $this->actingAs($parentB)->post('/parent/players', [
+            'display_name' => 'Kirana Lain',
+            'login_username' => 'kirana_unik',
+            'pin' => '5678',
+            'avatar_key' => 'penjelajah_2',
+        ])->assertSessionHasErrors('login_username');
+    }
+
     public function test_child_cannot_login_when_pin_wrong_or_account_inactive(): void
     {
         $parent = User::factory()->create();

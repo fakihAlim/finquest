@@ -46,7 +46,7 @@ const copyText = async (text, label) => {
 
 const copyChildLoginInfo = (player) => {
     const loginUrl = typeof window !== 'undefined' ? `${window.location.origin}${assetUrl('/child/login')}` : assetUrl('/child/login');
-    const text = `Masuk FinQuest Kids\nLink: ${loginUrl}\nKode Keluarga: ${props.family.family_code}\nUsername: ${player.login_username}\n(PIN diberikan terpisah oleh orang tua)`;
+    const text = `Masuk FinQuest\nLink: ${loginUrl}\nUsername: ${player.login_username}\n(PIN diberikan terpisah oleh orang tua)`;
     copyText(text, `child-${player.id}`);
 };
 </script>
