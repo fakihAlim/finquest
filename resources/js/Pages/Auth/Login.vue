@@ -17,10 +17,19 @@ const submit = () => {
 
 <template>
     <Head title="Masuk Orang Tua & Admin" />
-    <GuestLayout>
-        <div class="mx-auto max-w-md rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8">
-            <h1 class="text-2xl font-bold tracking-tight text-[var(--color-ink)]">Masuk Orang Tua</h1>
-            <p class="mt-2 text-sm text-[var(--color-ink-muted)]">
+    <GuestLayout full-viewport>
+        <div class="fq-enter mx-auto w-full max-w-md overflow-hidden rounded-3xl border-2 border-white/85 bg-white/95 shadow-xl backdrop-blur-md">
+            <div class="relative h-24 overflow-hidden">
+                <img src="/images/landmarks/my-home.jpg" alt="FinQuest Family World" class="h-full w-full object-cover object-center" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#1e3a5f]/75 via-[#1e3a5f]/25 to-transparent" />
+                <div class="absolute bottom-3 left-5 right-5 text-white">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#dbeafe]">Portal Keluarga & Admin</p>
+                    <h1 class="text-xl font-extrabold tracking-tight">Masuk Orang Tua</h1>
+                </div>
+            </div>
+
+            <div class="p-6">
+            <p class="text-sm text-[var(--color-ink-muted)]">
                 Gunakan email dan kata sandi akun orang tua atau administrator platform.
             </p>
 
@@ -73,13 +82,13 @@ const submit = () => {
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[var(--color-parent)] px-5 text-sm font-bold text-white hover:bg-[var(--color-parent-hover)] disabled:opacity-60"
+                    class="fq-btn inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[var(--color-parent)] px-5 text-sm font-bold text-white hover:bg-[var(--color-parent-hover)] disabled:opacity-60"
                 >
-                    {{ form.processing ? 'Memproses...' : 'Masuk ke Dashboard' }}
+                    {{ form.processing ? 'Memproses...' : 'Masuk ke Dashboard →' }}
                 </button>
             </form>
 
-            <div class="mt-6 space-y-2 border-t border-[var(--color-line)] pt-5 text-center text-sm text-[var(--color-ink-muted)]">
+            <div class="mt-5 space-y-2 border-t border-[var(--color-line)] pt-4 text-center text-sm text-[var(--color-ink-muted)]">
                 <p>
                     Belum punya dunia keluarga?
                     <Link :href="route('register')" class="font-semibold text-[var(--color-brand)] hover:underline">
@@ -92,6 +101,7 @@ const submit = () => {
                         halaman Login Anak
                     </Link>.
                 </p>
+            </div>
             </div>
         </div>
     </GuestLayout>

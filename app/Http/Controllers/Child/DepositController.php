@@ -38,8 +38,12 @@ class DepositController extends Controller
         $products = FinancialProduct::query()
             ->where('product_type', 'deposit')
             ->where('is_active', true)
-            ->orderBy('tenor_days')
+            ->availableForFamily($player->family_id)
+            ->orderByRaw('family_id IS NULL ASC')
             ->get()
+            ->unique('tenor_days')
+            ->sortBy('tenor_days')
+            ->values()
             ->map(fn (FinancialProduct $p) => [
                 'id' => $p->id,
                 'code' => $p->code,
@@ -50,6 +54,7 @@ class DepositController extends Controller
                 'min_amount' => (int) $p->min_amount,
                 'min_amount_label' => CurrencyHelper::formatVrp((int) $p->min_amount),
                 'max_amount' => $p->max_amount !== null ? (int) $p->max_amount : null,
+                'is_family_custom' => $p->family_id !== null,
             ]);
 
         $deposits = Deposit::query()

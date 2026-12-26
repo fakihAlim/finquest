@@ -17,10 +17,19 @@ const submit = () => {
 
 <template>
     <Head title="Login Anak" />
-    <GuestLayout>
-        <div class="mx-auto max-w-md rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8">
-            <h1 class="text-2xl font-bold tracking-tight text-[var(--color-ink)]">Masuk Pemain (Anak)</h1>
-            <p class="mt-2 text-sm text-[var(--color-ink-muted)]">
+    <GuestLayout full-viewport>
+        <div class="fq-enter mx-auto w-full max-w-md overflow-hidden rounded-3xl border-2 border-white/85 bg-white/95 shadow-xl backdrop-blur-md">
+            <div class="relative h-28 overflow-hidden">
+                <img src="/images/landmarks/fountain-plaza.jpg" alt="Alun-alun FinQuest Kids" class="h-full w-full object-cover object-center" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+                <div class="absolute bottom-3 left-5 right-5 text-white">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#fde68a]">Portal Pemain</p>
+                    <h1 class="text-xl font-extrabold tracking-tight">Masuk Pemain (Anak)</h1>
+                </div>
+            </div>
+
+            <div class="p-6">
+            <p class="text-sm text-[var(--color-ink-muted)]">
                 Minta Kode Keluarga, username, dan PIN dari orang tuamu. Tidak perlu alamat email.
             </p>
 
@@ -74,9 +83,9 @@ const submit = () => {
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
+                    class="fq-btn inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
                 >
-                    {{ form.processing ? 'Membuka beranda...' : 'Masuk ke FinQuest' }}
+                    {{ form.processing ? 'Membuka peta...' : 'Masuk ke FinQuest →' }}
                 </button>
             </form>
 
@@ -86,6 +95,7 @@ const submit = () => {
                     Masuk di halaman Orang Tua
                 </Link>
             </p>
+            </div>
         </div>
     </GuestLayout>
 </template>

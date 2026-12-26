@@ -1,5 +1,6 @@
 <script setup>
 import ChildLayout from '@/Layouts/ChildLayout.vue';
+import LandmarkHeader from '@/Components/LandmarkHeader.vue';
 
 defineProps({
     module: { type: Object, required: true },
@@ -11,22 +12,26 @@ defineProps({
 <template>
     <Head :title="module.title" />
     <ChildLayout>
-        <div class="mb-4">
-            <Link :href="route('play.learning.index')" class="text-sm font-semibold text-[var(--color-brand)] hover:underline">
-                Kembali ke Knowledge Center
-            </Link>
-        </div>
+        <LandmarkHeader
+            :title="module.title"
+            :subtitle="module.summary"
+            :eyebrow="module.category_title"
+            image="/images/landmarks/knowledge-center.jpg"
+            accent="#0369A1"
+            soft-bg="#e0f2fe"
+            back-label="Knowledge Center"
+            back-route="play.learning.index"
+        />
 
-        <section class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8">
-            <p class="text-xs font-bold text-[var(--color-parent)]">{{ module.category_title }}</p>
-            <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-[var(--color-ink)] sm:text-3xl">{{ module.title }}</h1>
-            <p class="mt-2 text-sm text-[var(--color-ink-muted)]">{{ module.summary }}</p>
-        </section>
-
-        <section class="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
+        <section class="fq-enter mt-6 rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6" style="--d: 80ms">
             <h2 class="text-lg font-bold text-[var(--color-ink)]">Daftar Pelajaran</h2>
             <ul class="mt-4 divide-y divide-[var(--color-line)]">
-                <li v-for="(lesson, index) in lessons" :key="lesson.id" class="flex flex-wrap items-center justify-between gap-3 py-4">
+                <li
+                    v-for="(lesson, index) in lessons"
+                    :key="lesson.id"
+                    class="fq-enter flex flex-wrap items-center justify-between gap-3 py-4 transition-colors hover:bg-[var(--color-paper)]"
+                    :style="{ '--d': `${100 + index * 50}ms` }"
+                >
                     <div>
                         <p class="text-sm font-bold text-[var(--color-ink)]">
                             {{ index + 1 }}. {{ lesson.title }}
@@ -46,22 +51,22 @@ defineProps({
                         </span>
                         <Link
                             :href="route('play.learning.lessons.show', lesson.id)"
-                            class="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--color-brand)] px-4 text-xs font-bold text-white hover:bg-[var(--color-brand-hover)]"
+                            class="fq-btn inline-flex min-h-[40px] items-center rounded-xl bg-[var(--color-brand)] px-4 text-xs font-bold text-white hover:bg-[var(--color-brand-hover)]"
                         >
-                            {{ lesson.is_completed ? 'Baca Ulang' : 'Mulai Baca' }}
+                            {{ lesson.is_completed ? 'Baca Ulang' : 'Mulai Baca →' }}
                         </Link>
                     </div>
                 </li>
             </ul>
         </section>
 
-        <section v-if="quizzes.length > 0" class="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
+        <section v-if="quizzes.length > 0" class="fq-enter mt-6 rounded-3xl border border-[#e6cb97] bg-[var(--color-surface)] p-6 shadow-sm" style="--d: 160ms">
             <h2 class="text-lg font-bold text-[var(--color-ink)]">Kuis Modul</h2>
             <div class="mt-4 space-y-4">
                 <div
                     v-for="quiz in quizzes"
                     :key="quiz.id"
-                    class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] p-5"
+                    class="fq-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-5"
                 >
                     <div>
                         <h3 class="text-base font-bold text-[var(--color-ink)]">{{ quiz.title }}</h3>
@@ -82,9 +87,10 @@ defineProps({
                         </Link>
                         <Link
                             :href="route('play.learning.quizzes.show', quiz.id)"
-                            class="inline-flex min-h-[42px] items-center rounded-lg bg-[var(--color-parent)] px-4 text-xs font-bold text-white hover:bg-[var(--color-parent-hover)]"
+                            class="fq-btn inline-flex min-h-[42px] items-center rounded-xl bg-[var(--color-parent)] px-4 text-xs font-bold text-white hover:bg-[var(--color-parent-hover)]"
+                            :class="quiz.attempts_count === 0 ? 'fq-pulse-teal' : ''"
                         >
-                            {{ quiz.attempts_count > 0 ? 'Kerjakan Ulang' : 'Mulai Kuis' }}
+                            {{ quiz.attempts_count > 0 ? 'Kerjakan Ulang' : 'Mulai Kuis →' }}
                         </Link>
                     </div>
                 </div>

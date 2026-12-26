@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import ChildLayout from '@/Layouts/ChildLayout.vue';
 import FinBankTabs from '@/Components/FinBankTabs.vue';
+import LandmarkHeader from '@/Components/LandmarkHeader.vue';
 
 const props = defineProps({
     wallet: { type: Object, required: true },
@@ -86,15 +87,21 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
     <ChildLayout>
         <FinBankTabs />
 
-        <section class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8">
-            <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Deposito Virtual</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
-                Simpan VRp dengan jangka waktu tetap (tenor) untuk mendapat bunga simulasi lebih tinggi. Dana terkunci sampai tanggal jatuh tempo dan otomatis kembali bersama bunganya ke Dompet.
-            </p>
-            <p class="mt-3 text-sm font-bold text-[var(--color-brand)] tabular-nums">
-                Saldo Dompet tersedia: {{ wallet.balance_label }}
-            </p>
-        </section>
+        <LandmarkHeader
+            title="Deposito Virtual"
+            subtitle="Kunci VRp pada tenor pilihan untuk mendapat bunga simulasi lebih tinggi sampai jatuh tempo."
+            eyebrow="FinBank · Deposito"
+            image="/images/landmarks/finbank.jpg"
+            accent="#1E3A5F"
+            soft-bg="#e6eef7"
+        >
+            <template #aside>
+                <div class="rounded-2xl border border-[#b7d9d9] bg-[var(--color-brand-soft)] px-4 py-2.5 text-right">
+                    <p class="text-[11px] font-bold text-[var(--color-brand)]">Saldo Dompet</p>
+                    <p class="text-base font-extrabold text-[var(--color-ink)] tabular-nums">{{ wallet.balance_label }}</p>
+                </div>
+            </template>
+        </LandmarkHeader>
 
         <section class="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
             <h2 class="text-lg font-bold text-[var(--color-ink)]">Buka Deposito Baru</h2>
@@ -125,7 +132,16 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                                 :value="product.tenor_days"
                                 class="sr-only"
                             />
-                            <span class="text-base font-extrabold text-[var(--color-ink)] tabular-nums">{{ product.tenor_days }} Hari</span>
+                            <div class="flex flex-wrap items-center justify-between gap-1">
+                                <span class="text-base font-extrabold text-[var(--color-ink)] tabular-nums">{{ product.tenor_days }} Hari</span>
+                                <span
+                                    v-if="product.is_family_custom"
+                                    class="rounded-md bg-[var(--color-accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-accent)]"
+                                >
+                                    Keluarga
+                                </span>
+                            </div>
+                            <span class="mt-0.5 text-xs font-semibold text-[var(--color-ink-muted)]">{{ product.name }}</span>
                             <span class="mt-1 text-sm font-bold text-[var(--color-parent)] tabular-nums">{{ product.rate_percent }}% / tahun</span>
                             <span class="mt-1 text-xs text-[var(--color-ink-muted)]">Min. {{ product.min_amount_label }}</span>
                         </label>

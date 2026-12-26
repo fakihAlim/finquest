@@ -1,5 +1,7 @@
 <script setup>
 import ChildLayout from '@/Layouts/ChildLayout.vue';
+import AnimatedNumber from '@/Components/AnimatedNumber.vue';
+import ConfettiBurst from '@/Components/ConfettiBurst.vue';
 
 defineProps({
     attempt: { type: Object, required: true },
@@ -12,18 +14,28 @@ defineProps({
 <template>
     <Head :title="`Hasil: ${quiz.title}`" />
     <ChildLayout>
+        <ConfettiBurst v-if="attempt.is_passed" :trigger="attempt.id" :count="attempt.is_perfect ? 46 : 30" />
+
         <div class="mb-4">
             <Link :href="route('play.learning.modules.show', module.slug)" class="text-sm font-semibold text-[var(--color-brand)] hover:underline">
-                Kembali ke {{ module.title }}
+                ← Kembali ke {{ module.title }}
             </Link>
         </div>
 
-        <section class="mx-auto max-w-3xl rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8">
-            <div class="rounded-xl p-6 text-center" :class="attempt.is_passed ? 'bg-[var(--color-brand-soft)]' : 'bg-[var(--color-accent-soft)]'">
-                <p class="text-xs font-bold uppercase tracking-wider" :class="attempt.is_passed ? 'text-[var(--color-brand)]' : 'text-[var(--color-accent)]'">
-                    {{ attempt.is_perfect ? 'Nilai Sempurna' : attempt.is_passed ? 'Lulus Kuis' : 'Perlu Dicoba Lagi' }}
+        <section class="fq-enter mx-auto max-w-3xl rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 shadow-sm sm:p-8">
+            <div
+                class="fq-pop rounded-2xl p-6 text-center"
+                :class="attempt.is_passed ? 'bg-[var(--color-brand-soft)]' : 'bg-[var(--color-accent-soft)]'"
+            >
+                <p
+                    class="inline-flex rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider"
+                    :class="attempt.is_passed ? 'bg-[var(--color-brand)] text-white' : 'bg-[var(--color-accent)] text-white'"
+                >
+                    {{ attempt.is_perfect ? 'Nilai Sempurna!' : attempt.is_passed ? 'Lulus Kuis!' : 'Perlu Dicoba Lagi' }}
                 </p>
-                <p class="mt-2 text-5xl font-extrabold text-[var(--color-ink)] tabular-nums">{{ attempt.score }}</p>
+                <p class="mt-3 text-6xl font-extrabold text-[var(--color-ink)]">
+                    <AnimatedNumber :value="attempt.score" :duration="900" />
+                </p>
                 <p class="mt-2 text-sm text-[var(--color-ink-muted)] tabular-nums">
                     Benar {{ attempt.correct_count }} dari {{ attempt.total_questions }} soal · Percobaan ke-{{ attempt.attempt_number }} · {{ attempt.submitted_at_label }}
                 </p>
@@ -34,8 +46,9 @@ defineProps({
                 <div
                     v-for="(item, idx) in details"
                     :key="item.id"
-                    class="rounded-xl border p-4"
+                    class="fq-enter rounded-2xl border p-4"
                     :class="item.is_correct ? 'border-[#b7d9d9] bg-[var(--color-brand-soft)]/40' : 'border-[#f2c6cc] bg-[var(--color-danger-soft)]/40'"
+                    :style="{ '--d': `${180 + idx * 80}ms` }"
                 >
                     <p class="text-sm font-bold text-[var(--color-ink)]">{{ idx + 1 }}. {{ item.question_text }}</p>
                     <p class="mt-1.5 text-xs">
@@ -59,13 +72,13 @@ defineProps({
             <div class="mt-6 flex flex-wrap justify-between gap-3 border-t border-[var(--color-line)] pt-5">
                 <Link
                     :href="route('play.learning.index')"
-                    class="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--color-line)] px-4 text-sm font-semibold hover:bg-[var(--color-surface-muted)]"
+                    class="fq-btn inline-flex min-h-[44px] items-center rounded-xl border border-[var(--color-line)] px-4 text-sm font-semibold hover:bg-[var(--color-surface-muted)]"
                 >
                     Lihat Modul Lain
                 </Link>
                 <Link
                     :href="route('play.learning.quizzes.show', quiz.id)"
-                    class="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--color-parent)] px-5 text-sm font-bold text-white hover:bg-[var(--color-parent-hover)]"
+                    class="fq-btn inline-flex min-h-[44px] items-center rounded-xl bg-[var(--color-parent)] px-5 text-sm font-bold text-white hover:bg-[var(--color-parent-hover)]"
                 >
                     Kerjakan Ulang
                 </Link>

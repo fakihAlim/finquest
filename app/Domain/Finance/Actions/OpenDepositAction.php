@@ -56,6 +56,9 @@ class OpenDepositAction
             ->where('product_type', 'deposit')
             ->where('tenor_days', $tenorDays)
             ->where('is_active', true)
+            ->availableForFamily($player->family_id)
+            // Prioritaskan skema custom keluarga jika tenor sama dengan produk global.
+            ->orderByRaw('family_id IS NULL ASC')
             ->first();
 
         if ($product === null) {

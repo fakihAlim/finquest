@@ -27,3 +27,17 @@ createInertiaApp({
         color: '#0f5c5c',
     },
 });
+
+// Daftarkan Service Worker PWA secara progresif (hanya HTTPS atau localhost).
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+    const isLocal =
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1';
+    if (window.location.protocol === 'https:' || isLocal) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => {
+                // Registrasi SW bersifat progresif dan tidak boleh menghalangi aplikasi.
+            });
+        });
+    }
+}

@@ -10,16 +10,16 @@ const tabs = [
 </script>
 
 <template>
-    <nav aria-label="Menu FinBank" class="mb-6 flex flex-wrap gap-2 border-b border-[var(--color-line)] pb-4">
+    <nav aria-label="Menu FinBank" class="mb-5 flex flex-wrap gap-2 rounded-2xl border border-white/85 bg-white/80 p-2 shadow-sm backdrop-blur-md">
         <Link
             v-for="tab in tabs"
             :key="tab.routeName"
             :href="route(tab.routeName)"
-            class="inline-flex min-h-[40px] items-center rounded-lg px-3.5 text-sm font-semibold transition-colors"
+            class="fq-btn inline-flex min-h-[38px] items-center rounded-xl px-3.5 text-sm font-bold transition-all"
             :class="
                 route().current(tab.routeName)
-                    ? 'bg-[var(--color-brand)] text-white'
-                    : 'border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+                    ? 'bg-[#1E3A5F] text-white shadow-sm'
+                    : 'text-[var(--color-ink-muted)] hover:bg-white hover:text-[var(--color-ink)]'
             "
         >
             {{ tab.label }}

@@ -46,6 +46,27 @@ class FoundationAuthAndIsolationTest extends TestCase
         ]);
     }
 
+    public function test_parent_register_short_password_and_validation_use_indonesian_messages(): void
+    {
+        app()->setLocale('id');
+
+        $response = $this->from('/register')->post('/register', [
+            'name' => 'Siti Aminah',
+            'email' => 'siti@example.com',
+            'password' => '1234',
+            'password_confirmation' => '1234',
+            'accept_privacy' => true,
+        ]);
+
+        $response->assertRedirect('/register');
+        $response->assertSessionHasErrors([
+            'password' => 'Kata sandi minimal 8 karakter.',
+        ]);
+
+        $translated = __('validation.min.string', ['attribute' => 'kata sandi', 'min' => 8]);
+        $this->assertSame('Kata sandi minimal 8 karakter.', $translated);
+    }
+
     public function test_tc002_verified_parent_can_create_family_world_with_unique_code(): void
     {
         $parent = User::factory()->create();

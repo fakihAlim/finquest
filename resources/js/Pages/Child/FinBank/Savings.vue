@@ -3,6 +3,9 @@ import { ref, computed } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
 import ChildLayout from '@/Layouts/ChildLayout.vue';
 import FinBankTabs from '@/Components/FinBankTabs.vue';
+import AnimatedNumber from '@/Components/AnimatedNumber.vue';
+import ConfettiBurst from '@/Components/ConfettiBurst.vue';
+import LandmarkHeader from '@/Components/LandmarkHeader.vue';
 
 const props = defineProps({
     wallet: { type: Object, required: true },
@@ -27,10 +30,13 @@ const formatVrp = (val) => 'VRp' + Math.trunc(Math.max(0, Number(val) || 0)).toL
 
 const simAmount = ref(Math.max(50000, Number(props.savings.balance) || 0));
 const simDays = ref(30);
+const goalBurst = ref(0);
 const simEstimatedInterest = computed(() => {
     const rate = Number(props.savings.interest_rate_decimal || 0.03);
     return Math.floor((Number(simAmount.value || 0) * rate * Number(simDays.value || 0)) / 365);
 });
+const simAmountFill = computed(() => `${((Math.min(500000, Math.max(10000, simAmount.value)) - 10000) / (500000 - 10000)) * 100}%`);
+const simDaysFill = computed(() => `${((simDays.value - 7) / (365 - 7)) * 100}%`);
 
 const submitDeposit = () => {
     depositForm.post(route('play.finbank.savings.deposit'), {
@@ -59,7 +65,13 @@ const submitGoal = () => {
     });
 };
 
-const completeGoal = (id) => router.post(route('play.finbank.savings.goals.complete', id), {}, { preserveScroll: true });
+const completeGoal = (id) =>
+    router.post(route('play.finbank.savings.goals.complete', id), {}, {
+        preserveScroll: true,
+        onSuccess: () => {
+            goalBurst.value += 1;
+        },
+    });
 const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destroy', id), { preserveScroll: true });
 </script>
 
@@ -67,32 +79,39 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
     <Head title="Tabungan Pintar" />
     <ChildLayout>
         <FinBankTabs />
+        <ConfettiBurst :trigger="goalBurst" :count="34" />
 
-        <section class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8">
-            <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Tabungan Pintar</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
-                Uang yang disimpan di tabungan mendapat bunga simulasi <strong>{{ savings.interest_rate_percent }}% per tahun</strong> (dihitung harian sesuai waktu aktual, metode ACT/365). Sisa pecahan disimpan agar tidak ada bunga hilang.
-            </p>
-
-            <div class="mt-6 grid gap-4 sm:grid-cols-3">
-                <div class="rounded-xl bg-[var(--color-brand-soft)] p-5">
+        <LandmarkHeader
+            title="Tabungan Pintar"
+            :subtitle="`Bunga simulasi ${savings.interest_rate_percent}% per tahun (metode ACT/365). Sisa pecahan disimpan agar tidak ada bunga hilang.`"
+            eyebrow="FinBank · Tabungan"
+            image="/images/landmarks/finbank.jpg"
+            accent="#1E3A5F"
+            soft-bg="#e6eef7"
+        >
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div class="fq-card fq-pop rounded-2xl bg-[var(--color-brand-soft)] p-5" style="--d: 60ms">
                     <p class="text-xs font-semibold text-[var(--color-brand)]">Saldo Tabungan</p>
-                    <p class="mt-1 text-2xl font-extrabold text-[var(--color-ink)] tabular-nums">{{ savings.balance_label }}</p>
+                    <p class="mt-1 text-2xl font-extrabold text-[var(--color-ink)]">
+                        <AnimatedNumber :value="Number(savings.balance)" prefix="VRp" />
+                    </p>
                 </div>
-                <div class="rounded-xl bg-[var(--color-paper)] p-5">
+                <div class="fq-card fq-pop rounded-2xl bg-[var(--color-paper)] p-5" style="--d: 120ms">
                     <p class="text-xs font-semibold text-[var(--color-ink-muted)]">Saldo Dompet Tersedia</p>
-                    <p class="mt-1 text-2xl font-extrabold text-[var(--color-ink)] tabular-nums">{{ wallet.balance_label }}</p>
+                    <p class="mt-1 text-2xl font-extrabold text-[var(--color-ink)]">
+                        <AnimatedNumber :value="Number(wallet.balance)" prefix="VRp" />
+                    </p>
                 </div>
-                <div class="rounded-xl bg-[var(--color-accent-soft)] p-5">
+                <div class="fq-card fq-pop rounded-2xl bg-[var(--color-accent-soft)] p-5" style="--d: 180ms">
                     <p class="text-xs font-semibold text-[var(--color-accent)]">Total Bunga Diperoleh</p>
                     <p class="mt-1 text-2xl font-extrabold text-[var(--color-ink)] tabular-nums">{{ savings.total_interest_label }}</p>
                     <p class="mt-1 text-[11px] text-[var(--color-ink-muted)] tabular-nums">Akrual terakhir: {{ savings.last_accrued_label }}</p>
                 </div>
             </div>
-        </section>
+        </LandmarkHeader>
 
         <div class="mt-6 grid gap-6 md:grid-cols-2">
-            <section class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
+            <section class="fq-enter rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6" style="--d: 90ms">
                 <h2 class="text-lg font-bold text-[var(--color-ink)]">Setor ke Tabungan</h2>
                 <p class="mt-1 text-xs text-[var(--color-ink-muted)]">Pilih cepat atau ketik nominal VRp dari Dompet.</p>
                 <div class="mt-3 flex flex-wrap gap-2">
@@ -100,7 +119,7 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                         v-for="preset in quickAmounts"
                         :key="`dep-${preset}`"
                         type="button"
-                        class="min-h-[34px] rounded-lg border border-[var(--color-line)] bg-[var(--color-paper)] px-2.5 text-xs font-bold tabular-nums hover:border-[var(--color-brand)]"
+                        class="fq-btn min-h-[34px] rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] px-2.5 text-xs font-bold tabular-nums hover:border-[var(--color-brand)]"
                         @click="depositForm.amount = preset"
                     >
                         {{ formatVrp(preset) }}
@@ -108,7 +127,7 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                     <button
                         v-if="wallet.balance > 0"
                         type="button"
-                        class="min-h-[34px] rounded-lg border border-[var(--color-brand)] bg-[var(--color-brand-soft)] px-2.5 text-xs font-bold text-[var(--color-brand)]"
+                        class="fq-btn min-h-[34px] rounded-xl border border-[var(--color-brand)] bg-[var(--color-brand-soft)] px-2.5 text-xs font-bold text-[var(--color-brand)]"
                         @click="depositForm.amount = wallet.balance"
                     >
                         Semua Saldo
@@ -120,13 +139,13 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                         <input id="save_deposit_amount" v-model="depositForm.amount" type="number" min="1" step="1" required class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] px-3.5 text-sm tabular-nums" />
                         <p v-if="depositForm.errors.amount" role="alert" class="mt-1 text-xs font-medium text-[var(--color-danger)]">{{ depositForm.errors.amount }}</p>
                     </div>
-                    <button type="submit" :disabled="depositForm.processing" class="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60">
+                    <button type="submit" :disabled="depositForm.processing" class="fq-btn inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60">
                         {{ depositForm.processing ? 'Memproses...' : 'Setor ke Tabungan' }}
                     </button>
                 </form>
             </section>
 
-            <section class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
+            <section class="fq-enter rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6" style="--d: 140ms">
                 <h2 class="text-lg font-bold text-[var(--color-ink)]">Tarik ke Dompet</h2>
                 <p class="mt-1 text-xs text-[var(--color-ink-muted)]">Bunga dihitung sampai detik ini sebelum penarikan.</p>
                 <div class="mt-3 flex flex-wrap gap-2">
@@ -134,7 +153,7 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                         v-for="preset in quickAmounts"
                         :key="`wd-${preset}`"
                         type="button"
-                        class="min-h-[34px] rounded-lg border border-[var(--color-line)] bg-[var(--color-paper)] px-2.5 text-xs font-bold tabular-nums hover:border-[var(--color-parent)]"
+                        class="fq-btn min-h-[34px] rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] px-2.5 text-xs font-bold tabular-nums hover:border-[var(--color-parent)]"
                         @click="withdrawForm.amount = preset"
                     >
                         {{ formatVrp(preset) }}
@@ -142,7 +161,7 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                     <button
                         v-if="savings.balance > 0"
                         type="button"
-                        class="min-h-[34px] rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-muted)] px-2.5 text-xs font-bold"
+                        class="fq-btn min-h-[34px] rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-muted)] px-2.5 text-xs font-bold"
                         @click="withdrawForm.amount = savings.balance"
                     >
                         Semua Saldo
@@ -154,7 +173,7 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                         <input id="save_withdraw_amount" v-model="withdrawForm.amount" type="number" min="1" step="1" required class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] px-3.5 text-sm tabular-nums" />
                         <p v-if="withdrawForm.errors.amount" role="alert" class="mt-1 text-xs font-medium text-[var(--color-danger)]">{{ withdrawForm.errors.amount }}</p>
                     </div>
-                    <button type="submit" :disabled="withdrawForm.processing" class="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-5 text-sm font-bold text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] disabled:opacity-60">
+                    <button type="submit" :disabled="withdrawForm.processing" class="fq-btn inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-5 text-sm font-bold text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] disabled:opacity-60">
                         {{ withdrawForm.processing ? 'Memproses...' : 'Tarik ke Dompet' }}
                     </button>
                 </form>
@@ -162,27 +181,27 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
         </div>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-12">
-            <section class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 lg:col-span-7">
+            <section class="fq-enter rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 lg:col-span-7" style="--d: 180ms">
                 <h2 class="text-lg font-bold text-[var(--color-ink)]">Target Tabungan Pribadi</h2>
                 <form class="mt-4 flex flex-wrap gap-2" @submit.prevent="submitGoal">
                     <input v-model="goalForm.title" type="text" placeholder="Contoh: Sepeda impian" required class="min-h-[42px] min-w-[160px] flex-1 rounded-xl border border-[var(--color-line)] px-3 text-sm" />
                     <input v-model="goalForm.target_amount" type="number" min="1000" placeholder="Target VRp" required class="min-h-[42px] w-36 rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
-                    <button type="submit" :disabled="goalForm.processing" class="min-h-[42px] rounded-xl bg-[var(--color-parent)] px-4 text-xs font-bold text-white">Tambah Target</button>
+                    <button type="submit" :disabled="goalForm.processing" class="fq-btn min-h-[42px] rounded-xl bg-[var(--color-parent)] px-4 text-xs font-bold text-white">Tambah Target</button>
                 </form>
 
                 <p v-if="goals.length === 0" class="mt-4 text-sm text-[var(--color-ink-muted)]">Belum ada target tabungan. Buat satu target supaya menabung lebih semangat.</p>
                 <ul v-else class="mt-4 space-y-3">
-                    <li v-for="goal in goals" :key="goal.id" class="rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] p-4">
+                    <li v-for="goal in goals" :key="goal.id" class="fq-card rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <p class="text-sm font-bold text-[var(--color-ink)]">{{ goal.title }} <span class="text-xs font-semibold text-[var(--color-ink-muted)] tabular-nums">(Target {{ goal.target_label }})</span></p>
                             <div class="flex items-center gap-2">
-                                <button v-if="goal.status === 'active' && goal.is_reached" type="button" class="rounded-lg bg-[var(--color-brand)] px-2.5 py-1 text-xs font-bold text-white" @click="completeGoal(goal.id)">Tandai Tercapai</button>
-                                <button type="button" class="rounded-lg border border-[var(--color-line)] px-2.5 py-1 text-xs font-semibold text-[var(--color-danger)]" @click="deleteGoal(goal.id)">Hapus</button>
+                                <button v-if="goal.status === 'active' && goal.is_reached" type="button" class="fq-btn fq-pulse-amber rounded-lg bg-[var(--color-brand)] px-2.5 py-1 text-xs font-bold text-white" @click="completeGoal(goal.id)">Tandai Tercapai</button>
+                                <button type="button" class="rounded-lg border border-[var(--color-line)] px-2.5 py-1 text-xs font-semibold text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]" @click="deleteGoal(goal.id)">Hapus</button>
                             </div>
                         </div>
                         <div class="mt-2 flex items-center gap-3">
-                            <div class="h-2 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-muted)]">
-                                <div class="h-full rounded-full bg-[var(--color-brand)]" :style="{ width: `${goal.progress_percent}%` }" />
+                            <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-muted)]">
+                                <div class="fq-progress h-full rounded-full bg-[var(--color-brand)]" :style="{ width: `${goal.progress_percent}%` }" />
                             </div>
                             <span class="text-xs font-bold tabular-nums">{{ goal.status === 'completed' ? 'Selesai!' : `${goal.progress_percent}%` }}</span>
                         </div>
@@ -190,7 +209,7 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                 </ul>
             </section>
 
-            <section class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 lg:col-span-5">
+            <section class="fq-enter rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 lg:col-span-5" style="--d: 220ms">
                 <h2 class="text-lg font-bold text-[var(--color-ink)]">Simulator Bunga "Bagaimana Jika?"</h2>
                 <p class="mt-1 text-xs text-[var(--color-ink-muted)]">Coba geser nilai untuk melihat perkiraan bunga dengan tarif {{ savings.interest_rate_percent }}% per tahun.</p>
                 <div class="mt-4 space-y-4">
@@ -199,18 +218,20 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                             <span>Nominal Disimpan</span>
                             <span class="tabular-nums">{{ formatVrp(simAmount) }}</span>
                         </label>
-                        <input id="sim_amount" v-model.number="simAmount" type="range" min="10000" max="500000" step="10000" class="mt-1 w-full accent-[var(--color-brand)]" />
+                        <input id="sim_amount" v-model.number="simAmount" type="range" min="10000" max="500000" step="10000" class="fq-range mt-2 w-full" :style="{ '--fill': simAmountFill }" />
                     </div>
                     <div>
                         <label for="sim_days" class="flex justify-between text-xs font-semibold">
                             <span>Lama Menyimpan</span>
                             <span class="tabular-nums">{{ simDays }} hari</span>
                         </label>
-                        <input id="sim_days" v-model.number="simDays" type="range" min="7" max="365" step="1" class="mt-1 w-full accent-[var(--color-parent)]" />
+                        <input id="sim_days" v-model.number="simDays" type="range" min="7" max="365" step="1" class="fq-range mt-2 w-full" :style="{ '--fill': simDaysFill }" />
                     </div>
-                    <div class="rounded-xl bg-[var(--color-accent-soft)] p-4 text-sm">
+                    <div class="rounded-2xl bg-[var(--color-accent-soft)] p-4 text-sm">
                         <p class="text-xs font-semibold text-[var(--color-accent)]">Perkiraan Bunga</p>
-                        <p class="mt-1 text-2xl font-extrabold text-[var(--color-ink)] tabular-nums">+{{ formatVrp(simEstimatedInterest) }}</p>
+                        <p class="mt-1 text-2xl font-extrabold text-[var(--color-ink)]">
+                            +<AnimatedNumber :value="simEstimatedInterest" prefix="VRp" :duration="350" />
+                        </p>
                         <p class="mt-0.5 text-xs text-[var(--color-ink-muted)] tabular-nums">Total akhir perkiraan: {{ formatVrp(Number(simAmount) + simEstimatedInterest) }}</p>
                     </div>
                 </div>

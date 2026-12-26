@@ -3,9 +3,13 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 import BrandMark from '@/Components/BrandMark.vue';
 import FlashBanner from '@/Components/FlashBanner.vue';
+import { useMotion } from '@/composables/useMotion';
+import { usePwaInstall } from '@/composables/usePwaInstall';
 
 const page = usePage();
 const mobileMenuOpen = ref(false);
+const { motionEnabled, toggleMotion } = useMotion();
+const { canInstall, promptInstall } = usePwaInstall();
 
 const navItems = [
     { label: 'Ringkasan', routeName: 'parent.dashboard' },
@@ -32,8 +36,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 </script>
 
 <template>
-    <div class="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
-        <header class="border-b border-[var(--color-line)] bg-[var(--color-surface)]">
+    <div class="min-h-screen bg-gradient-to-b from-[#e3f0f8] via-[#f1f6f3] to-[#f7f5ef] text-[var(--color-ink)]">
+        <header class="sticky top-0 z-30 border-b border-[var(--color-line)] bg-[var(--color-surface)]/92 backdrop-blur-md">
             <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
                 <div class="flex items-center gap-6">
                     <Link :href="route('parent.dashboard')" class="rounded-lg">
@@ -57,7 +61,25 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                     </nav>
                 </div>
 
-                <div class="hidden items-center gap-2.5 md:flex">
+                <div class="hidden items-center gap-2 md:flex">
+                    <button
+                        v-if="canInstall"
+                        type="button"
+                        class="fq-btn inline-flex min-h-[40px] items-center rounded-lg bg-[var(--color-brand)] px-3 text-xs font-bold text-white"
+                        @click="promptInstall"
+                    >
+                        Pasang App
+                    </button>
+                    <button
+                        type="button"
+                        :title="motionEnabled ? 'Matikan animasi' : 'Aktifkan animasi'"
+                        class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--color-line)] px-2.5 text-xs font-semibold hover:bg-[var(--color-surface-muted)]"
+                        :class="motionEnabled ? 'text-[var(--color-brand)]' : 'text-[var(--color-ink-muted)]'"
+                        @click="toggleMotion"
+                    >
+                        <span class="h-2 w-2 rounded-full" :class="motionEnabled ? 'bg-[var(--color-brand)]' : 'bg-gray-400'" aria-hidden="true" />
+                        <span>{{ motionEnabled ? 'Animasi' : 'Hemat' }}</span>
+                    </button>
                     <Link
                         :href="route('parent.notifications.index')"
                         class="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[var(--color-line)] px-3 text-xs font-bold text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]"
@@ -65,7 +87,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                         Notif
                         <span
                             v-if="page.props.unreadNotificationsCount > 0"
-                            class="rounded-full bg-[var(--color-accent)] px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums"
+                            class="fq-pulse-amber rounded-full bg-[var(--color-accent)] px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums"
                         >
                             {{ page.props.unreadNotificationsCount }}
                         </span>
@@ -98,7 +120,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                 </button>
             </div>
 
-            <nav v-if="mobileMenuOpen" aria-label="Menu orang tua mobile" class="border-t border-[var(--color-line)] px-4 py-3 md:hidden">
+            <Transition name="fq-slide">
+                <nav v-if="mobileMenuOpen" aria-label="Menu orang tua mobile" class="border-t border-[var(--color-line)] px-4 py-3 md:hidden">
                 <div class="flex flex-col gap-1">
                     <Link
                         v-for="item in navItems"
@@ -135,12 +158,17 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                         Keluar ({{ page.props.auth?.user?.name }})
                     </button>
                 </div>
-            </nav>
+                </nav>
+            </Transition>
         </header>
 
         <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
             <FlashBanner />
-            <slot />
+            <Transition name="fq-page" mode="out-in" appear>
+                <div :key="page.component">
+                    <slot />
+                </div>
+            </Transition>
         </main>
     </div>
 </template>

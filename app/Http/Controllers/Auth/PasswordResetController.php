@@ -54,6 +54,7 @@ class PasswordResetController extends Controller
         ], [
             'email.required' => 'Alamat email wajib diisi.',
             'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 

@@ -27,7 +27,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 
 <template>
     <div class="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
-        <header class="border-b border-[var(--color-line)] bg-[var(--color-surface)]">
+        <header class="sticky top-0 z-30 border-b border-[var(--color-line)] bg-[var(--color-surface)]/92 backdrop-blur-md">
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
                 <div class="flex items-center gap-5">
                     <Link :href="route('admin.dashboard')" class="rounded-lg">
@@ -77,7 +77,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                 </button>
             </div>
 
-            <nav v-if="mobileOpen" aria-label="Menu admin mobile" class="border-t border-[var(--color-line)] px-4 py-3 lg:hidden">
+            <Transition name="fq-slide">
+                <nav v-if="mobileOpen" aria-label="Menu admin mobile" class="border-t border-[var(--color-line)] px-4 py-3 lg:hidden">
                 <div class="flex flex-col gap-1">
                     <Link
                         v-for="item in navItems"
@@ -97,12 +98,17 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                         Keluar
                     </button>
                 </div>
-            </nav>
+                </nav>
+            </Transition>
         </header>
 
         <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
             <FlashBanner />
-            <slot />
+            <Transition name="fq-page" mode="out-in" appear>
+                <div :key="page.component">
+                    <slot />
+                </div>
+            </Transition>
         </main>
     </div>
 </template>

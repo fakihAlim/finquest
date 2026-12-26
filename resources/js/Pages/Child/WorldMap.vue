@@ -1,6 +1,8 @@
 <script setup>
+import { ref, computed } from 'vue';
 import ChildLayout from '@/Layouts/ChildLayout.vue';
 import AvatarBadge from '@/Components/AvatarBadge.vue';
+import AnimatedNumber from '@/Components/AnimatedNumber.vue';
 
 const props = defineProps({
     familyName: { type: String, default: 'Keluarga' },
@@ -10,308 +12,277 @@ const props = defineProps({
     avatars: { type: Array, default: () => [] },
 });
 
+const hoveredKey = ref('');
+const tiltX = ref(0);
+const tiltY = ref(0);
+
+// Koordinat hitbox dan pin diselaraskan tepat ke ilustrasi 2D public/images/world-map.jpg
 const buildings = [
     {
         key: 'home',
         title: 'My Home',
-        subtitle: 'Ringkasan saldo, XP, & misi',
+        subtitle: 'Ringkasan saldo, XP, target & hadiah orang tua',
         routeName: 'play.home',
-        badge: () => `Level ${props.levelInfo.level}`,
+        badge: () => `Lv ${props.levelInfo.level}`,
         color: '#0F766E',
-        pos: { left: '16%', top: '34%' },
+        hit: { left: '10%', top: '18%', width: '21%', height: '29%' },
+        pin: { left: '20.5%', top: '47%' },
+        delay: '0s',
     },
     {
         key: 'finbank',
         title: 'FinBank',
-        subtitle: 'Dompet, tabungan, deposito',
+        subtitle: 'Dompet, Tabungan Pintar berbunga & Deposito',
         routeName: 'play.finbank.overview',
         badge: () => props.stats.total_assets_label,
         color: '#1E3A5F',
-        pos: { left: '50%', top: '26%' },
+        hit: { left: '39%', top: '6%', width: '22%', height: '32%' },
+        pin: { left: '50%', top: '38%' },
+        delay: '-0.8s',
     },
     {
         key: 'learning',
         title: 'Knowledge Center',
-        subtitle: 'Materi & kuis keuangan',
+        subtitle: 'Materi literasi, tantangan praktik & kuis XP',
         routeName: 'play.learning.index',
         badge: () => `${props.stats.completed_lessons}/${props.stats.total_lessons} materi`,
         color: '#0369A1',
-        pos: { left: '84%', top: '34%' },
+        hit: { left: '69%', top: '12%', width: '23%', height: '36%' },
+        pin: { left: '80.5%', top: '47%' },
+        delay: '-1.4s',
     },
     {
         key: 'quests',
         title: 'Quest Center',
-        subtitle: 'Misi harian & mingguan',
+        subtitle: 'Misi harian, mingguan & klaim hadiah instan',
         routeName: 'play.quests.index',
         badge: () =>
             props.stats.claimable_quests > 0
-                ? `${props.stats.claimable_quests} siap diklaim`
+                ? `${props.stats.claimable_quests} siap diklaim!`
                 : 'Lihat misi',
         highlight: () => props.stats.claimable_quests > 0,
         color: '#B45309',
-        pos: { left: '21%', top: '76%' },
+        hit: { left: '8%', top: '50%', width: '23%', height: '41%' },
+        pin: { left: '19.5%', top: '87%' },
+        delay: '-2.1s',
     },
     {
         key: 'achievements',
         title: 'Achievement Hall',
-        subtitle: 'Badge & riwayat XP',
+        subtitle: 'Koleksi badge pencapaian & riwayat XP Ledger',
         routeName: 'play.achievements.index',
         badge: () => `${props.stats.achievements_count} badge`,
         color: '#4338CA',
-        pos: { left: '50%', top: '80%' },
+        hit: { left: '41%', top: '59%', width: '18%', height: '34%' },
+        pin: { left: '50%', top: '90%' },
+        delay: '-0.4s',
     },
     {
         key: 'leaderboard',
         title: 'Community Hall',
-        subtitle: 'Leaderboard keluarga',
+        subtitle: 'Peringkat sehat antar-saudara satu keluarga',
         routeName: 'play.leaderboard.index',
-        badge: () => 'Internal keluarga',
+        badge: () => 'Peringkat',
         color: '#15803D',
-        pos: { left: '79%', top: '76%' },
+        hit: { left: '69%', top: '51%', width: '23%', height: '41%' },
+        pin: { left: '80.5%', top: '87%' },
+        delay: '-1.7s',
     },
 ];
+
+const activeBuilding = computed(() =>
+    buildings.find((b) => b.key === hoveredKey.value) || buildings[1],
+);
+
+const onMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    tiltX.value = Math.round(nx * -8);
+    tiltY.value = Math.round(ny * -5);
+};
+
+const onLeave = () => {
+    tiltX.value = 0;
+    tiltY.value = 0;
+};
 </script>
 
 <template>
     <Head title="Peta Dunia" />
-    <ChildLayout>
-        <section class="mb-5 flex flex-col gap-4 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex items-center gap-3.5">
-                <AvatarBadge :name="player.display_name" :avatar-key="player.avatar_key" :avatars="avatars" />
-                <div>
-                    <h1 class="text-xl font-extrabold tracking-tight text-[var(--color-ink)] sm:text-2xl">
-                        Kota {{ familyName }}
-                    </h1>
-                    <p class="text-xs text-[var(--color-ink-muted)] tabular-nums">
-                        {{ player.display_name }} · Level {{ levelInfo.level }} ({{ levelInfo.title }}) · {{ player.total_xp }} XP
-                    </p>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3">
-                <div class="rounded-xl bg-[var(--color-brand-soft)] px-4 py-2 text-right">
-                    <p class="text-[11px] font-semibold text-[var(--color-brand)]">Total Aset Simulasi</p>
-                    <p class="text-base font-extrabold text-[var(--color-ink)] tabular-nums">{{ stats.total_assets_label }}</p>
-                </div>
-                <Link
-                    :href="route('play.home')"
-                    class="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--color-line)] px-4 text-sm font-semibold hover:bg-[var(--color-surface-muted)]"
-                >
-                    Ringkasan Saya
-                </Link>
-            </div>
-        </section>
-
-        <!-- Peta SVG 2D interaktif untuk tablet & desktop -->
-        <section
-            aria-label="Peta dunia interaktif 2D"
-            class="relative hidden overflow-hidden rounded-3xl border border-[var(--color-line)] bg-[#dcebd7] shadow-sm sm:block"
+    <ChildLayout full-viewport>
+        <!-- Satu halaman penuh (tanpa scroll): Bar HUD tipis + Peta Ilustrasi Utama + Dock Bawah -->
+        <div
+            class="flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden bg-gradient-to-b from-[#bae4f6] via-[#d7f0dc] to-[#b5dba7] px-3 py-2 sm:px-5 sm:py-2.5"
+            @mousemove="onMove"
+            @mouseleave="onLeave"
         >
-            <div class="relative aspect-[1200/660] w-full">
-                <svg
-                    viewBox="0 0 1200 660"
-                    class="h-full w-full"
-                    role="img"
-                    aria-label="Ilustrasi peta kota FinQuest Kids dengan 6 bangunan"
-                >
-                    <defs>
-                        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#d7ecf2" />
-                            <stop offset="100%" stop-color="#eef5e8" />
-                        </linearGradient>
-                    </defs>
-
-                    <!-- Langit & bukit belakang -->
-                    <rect width="1200" height="660" fill="url(#skyGrad)" />
-                    <path d="M0 155 Q240 85 520 135 T1200 120 L1200 660 L0 660 Z" fill="#cbe0c4" />
-                    <path d="M0 210 Q320 165 650 205 T1200 185 L1200 660 L0 660 Z" fill="#dcead3" />
-
-                    <!-- Awan lembut -->
-                    <g fill="#ffffff" opacity="0.72">
-                        <ellipse cx="190" cy="68" rx="46" ry="18" />
-                        <ellipse cx="222" cy="62" rx="34" ry="16" />
-                        <ellipse cx="970" cy="58" rx="52" ry="19" />
-                        <ellipse cx="1010" cy="54" rx="32" ry="15" />
-                    </g>
-
-                    <!-- Alun-alun & jalur penghubung batu -->
-                    <path
-                        d="M210 245 Q420 350 600 355 Q780 350 990 245"
-                        fill="none"
-                        stroke="#e6decb"
-                        stroke-width="46"
-                        stroke-linecap="round"
-                    />
-                    <path
-                        d="M260 505 Q430 420 600 355 Q770 420 940 505"
-                        fill="none"
-                        stroke="#e6decb"
-                        stroke-width="46"
-                        stroke-linecap="round"
-                    />
-                    <line x1="600" y1="185" x2="600" y2="520" stroke="#e6decb" stroke-width="50" stroke-linecap="round" />
-
-                    <!-- Bundaran tengah -->
-                    <circle cx="600" cy="355" r="76" fill="#ebe3d2" stroke="#cfc5ad" stroke-width="4" />
-                    <circle cx="600" cy="355" r="34" fill="#9fd3d9" stroke="#6aaeb6" stroke-width="4" />
-                    <circle cx="600" cy="355" r="10" fill="#d9eef0" />
-
-                    <!-- Pohon taman -->
-                    <g>
-                        <g transform="translate(88, 250)">
-                            <rect x="-5" y="12" width="10" height="22" rx="3" fill="#7c5a3c" />
-                            <circle cx="0" cy="4" r="24" fill="#5e9668" />
-                            <circle cx="-10" cy="0" r="16" fill="#6eab77" />
-                        </g>
-                        <g transform="translate(1115, 255)">
-                            <rect x="-5" y="12" width="10" height="22" rx="3" fill="#7c5a3c" />
-                            <circle cx="0" cy="4" r="24" fill="#5e9668" />
-                            <circle cx="9" cy="-2" r="15" fill="#6eab77" />
-                        </g>
-                        <g transform="translate(390, 200)">
-                            <rect x="-4" y="10" width="8" height="18" rx="2" fill="#7c5a3c" />
-                            <circle cx="0" cy="3" r="18" fill="#4f885a" />
-                        </g>
-                        <g transform="translate(810, 200)">
-                            <rect x="-4" y="10" width="8" height="18" rx="2" fill="#7c5a3c" />
-                            <circle cx="0" cy="3" r="18" fill="#4f885a" />
-                        </g>
-                        <g transform="translate(115, 535)">
-                            <rect x="-5" y="12" width="10" height="22" rx="3" fill="#7c5a3c" />
-                            <circle cx="0" cy="4" r="25" fill="#4f885a" />
-                        </g>
-                        <g transform="translate(1090, 535)">
-                            <rect x="-5" y="12" width="10" height="22" rx="3" fill="#7c5a3c" />
-                            <circle cx="0" cy="4" r="25" fill="#4f885a" />
-                        </g>
-                        <g transform="translate(415, 535)">
-                            <rect x="-4" y="10" width="8" height="18" rx="2" fill="#7c5a3c" />
-                            <circle cx="0" cy="3" r="18" fill="#5e9668" />
-                        </g>
-                        <g transform="translate(785, 535)">
-                            <rect x="-4" y="10" width="8" height="18" rx="2" fill="#7c5a3c" />
-                            <circle cx="0" cy="3" r="18" fill="#5e9668" />
-                        </g>
-                    </g>
-
-                    <!-- Bangunan 1: My Home (kiri atas) -->
-                    <g transform="translate(192, 224)">
-                        <ellipse cx="0" cy="54" rx="76" ry="18" fill="#233224" opacity="0.16" />
-                        <rect x="-56" y="-4" width="112" height="58" rx="8" fill="#fffaf0" stroke="#c8bfb0" stroke-width="3" />
-                        <polygon points="-70,0 0,-56 70,0" fill="#0f766e" />
-                        <rect x="-14" y="20" width="28" height="34" rx="4" fill="#9a5b06" />
-                        <rect x="-42" y="12" width="18" height="18" rx="3" fill="#cfe6ec" />
-                        <rect x="24" y="12" width="18" height="18" rx="3" fill="#cfe6ec" />
-                    </g>
-
-                    <!-- Bangunan 2: FinBank (tengah atas) -->
-                    <g transform="translate(600, 168)">
-                        <ellipse cx="0" cy="60" rx="92" ry="20" fill="#233224" opacity="0.18" />
-                        <rect x="-78" y="-6" width="156" height="66" rx="6" fill="#f7f9fc" stroke="#b9c6d6" stroke-width="3" />
-                        <polygon points="-88,-4 0,-60 88,-4" fill="#1e3a5f" />
-                        <rect x="-82" y="-6" width="164" height="12" fill="#c9881a" />
-                        <rect x="-58" y="10" width="14" height="44" rx="2" fill="#d7e1ec" />
-                        <rect x="-32" y="10" width="14" height="44" rx="2" fill="#d7e1ec" />
-                        <rect x="18" y="10" width="14" height="44" rx="2" fill="#d7e1ec" />
-                        <rect x="44" y="10" width="14" height="44" rx="2" fill="#d7e1ec" />
-                        <rect x="-14" y="22" width="28" height="38" rx="4" fill="#0f5c5c" />
-                        <circle cx="0" cy="-30" r="13" fill="#fcf0d8" stroke="#c9881a" stroke-width="3" />
-                    </g>
-
-                    <!-- Bangunan 3: Knowledge Center (kanan atas) -->
-                    <g transform="translate(1008, 224)">
-                        <ellipse cx="0" cy="54" rx="78" ry="18" fill="#233224" opacity="0.16" />
-                        <rect x="-60" y="-8" width="120" height="62" rx="8" fill="#f6fbff" stroke="#b8d0e0" stroke-width="3" />
-                        <rect x="-66" y="-28" width="132" height="24" rx="6" fill="#0369a1" />
-                        <rect x="-46" y="10" width="22" height="26" rx="3" fill="#d4ebf7" />
-                        <rect x="24" y="10" width="22" height="26" rx="3" fill="#d4ebf7" />
-                        <rect x="-14" y="18" width="28" height="36" rx="4" fill="#1e3a5f" />
-                    </g>
-
-                    <!-- Bangunan 4: Quest Center (kiri bawah) -->
-                    <g transform="translate(252, 502)">
-                        <ellipse cx="0" cy="54" rx="78" ry="18" fill="#233224" opacity="0.16" />
-                        <rect x="-58" y="-6" width="116" height="60" rx="8" fill="#fffaf0" stroke="#dbcbb0" stroke-width="3" />
-                        <polygon points="-68,-4 0,-50 68,-4" fill="#b45309" />
-                        <rect x="-38" y="8" width="76" height="16" rx="3" fill="#fcf0d8" stroke="#d19a47" stroke-width="2" />
-                        <rect x="-14" y="28" width="28" height="26" rx="4" fill="#78350f" />
-                    </g>
-
-                    <!-- Bangunan 5: Achievement Hall (tengah bawah) -->
-                    <g transform="translate(600, 528)">
-                        <ellipse cx="0" cy="56" rx="82" ry="18" fill="#233224" opacity="0.16" />
-                        <rect x="-64" y="-8" width="128" height="62" rx="8" fill="#f7f6ff" stroke="#c8c6e6" stroke-width="3" />
-                        <path d="M-70 -6 L0 -54 L70 -6 Z" fill="#4338ca" />
-                        <circle cx="0" cy="14" r="14" fill="#fcf0d8" stroke="#b45309" stroke-width="3" />
-                        <rect x="-16" y="30" width="32" height="24" rx="4" fill="#312e81" />
-                    </g>
-
-                    <!-- Bangunan 6: Community Hall (kanan bawah) -->
-                    <g transform="translate(948, 502)">
-                        <ellipse cx="0" cy="54" rx="78" ry="18" fill="#233224" opacity="0.16" />
-                        <rect x="-58" y="-6" width="116" height="60" rx="8" fill="#f4fbf6" stroke="#b9d6c2" stroke-width="3" />
-                        <polygon points="-68,-4 0,-50 68,-4" fill="#15803d" />
-                        <rect x="-42" y="10" width="20" height="20" rx="3" fill="#d9f0df" />
-                        <rect x="22" y="10" width="20" height="20" rx="3" fill="#d9f0df" />
-                        <rect x="-14" y="22" width="28" height="32" rx="4" fill="#14532d" />
-                    </g>
-                </svg>
-
-                <!-- Label & hotspot interaktif native Link (aksesibel keyboard) -->
-                <Link
-                    v-for="b in buildings"
-                    :key="b.key"
-                    :href="route(b.routeName)"
-                    :style="{ left: b.pos.left, top: b.pos.top }"
-                    class="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center rounded-2xl border border-white/80 bg-[var(--color-surface)]/95 px-3.5 py-2 text-center shadow-md transition-transform hover:-translate-y-[54%] hover:border-[var(--color-brand)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
-                >
-                    <span class="whitespace-nowrap text-xs font-extrabold text-[var(--color-ink)] md:text-sm">
-                        {{ b.title }}
-                    </span>
-                    <span
-                        class="mt-0.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold tabular-nums"
-                        :class="
-                            b.highlight && b.highlight()
-                                ? 'bg-[var(--color-accent)] text-white'
-                                : 'bg-[var(--color-surface-muted)] text-[var(--color-ink-muted)]'
-                        "
-                    >
-                        {{ b.badge() }}
-                    </span>
-                </Link>
-            </div>
-        </section>
-
-        <!-- Direktori bangunan responsif untuk layar ponsel (< 640px) -->
-        <section aria-label="Daftar bangunan MVP" class="grid grid-cols-1 gap-3 sm:hidden">
-            <Link
-                v-for="b in buildings"
-                :key="b.key"
-                :href="route(b.routeName)"
-                class="flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 active:bg-[var(--color-surface-muted)]"
-            >
-                <div class="flex min-w-0 items-center gap-3">
-                    <span
-                        class="h-11 w-11 shrink-0 rounded-xl"
-                        :style="{ backgroundColor: b.color }"
-                        aria-hidden="true"
-                    />
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-extrabold text-[var(--color-ink)]">{{ b.title }}</p>
-                        <p class="truncate text-xs text-[var(--color-ink-muted)]">{{ b.subtitle }}</p>
+            <!-- Strip HUD Atas Kompak -->
+            <div class="mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between gap-2">
+                <div class="fq-enter flex items-center gap-2 rounded-2xl border border-white/80 bg-white/90 px-3 py-1.5 shadow-sm backdrop-blur-md">
+                    <div class="fq-bob">
+                        <AvatarBadge :name="player.display_name" :avatar-key="player.avatar_key" :avatars="avatars" size="sm" />
+                    </div>
+                    <div class="leading-tight">
+                        <p class="text-xs font-extrabold text-[var(--color-ink)] sm:text-sm">Kota {{ familyName }}</p>
+                        <p class="text-[11px] font-semibold text-[var(--color-ink-muted)] tabular-nums">
+                            Lv {{ levelInfo.level }} ({{ levelInfo.title }}) · <AnimatedNumber :value="player.total_xp" suffix=" XP" />
+                        </p>
                     </div>
                 </div>
-                <span
-                    class="shrink-0 rounded-md px-2 py-1 text-[11px] font-bold tabular-nums"
-                    :class="
-                        b.highlight && b.highlight()
-                            ? 'bg-[var(--color-accent)] text-white'
-                            : 'bg-[var(--color-surface-muted)] text-[var(--color-ink-muted)]'
-                    "
+
+                <div class="fq-enter flex items-center gap-2 rounded-2xl border border-white/80 bg-white/90 px-3.5 py-1.5 shadow-sm backdrop-blur-md" style="--d: 60ms">
+                    <span class="fq-sparkle h-2.5 w-2.5 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
+                    <div class="text-right leading-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-[var(--color-brand)]">Total Aset</p>
+                        <p class="text-xs font-extrabold text-[var(--color-ink)] tabular-nums sm:text-sm">{{ stats.total_assets_label }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Peta 2D Ilustrasi (proporsional 16:9 utuh di desktop, tidak tertutup dock) -->
+            <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+                <div
+                    class="relative h-full w-full overflow-hidden rounded-3xl border-2 border-white/85 shadow-xl sm:aspect-[16/9] sm:h-auto sm:max-h-full sm:w-auto sm:max-w-full"
+                    :style="{
+                        transform: `translate3d(${tiltX}px, ${tiltY}px, 0)`,
+                        transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+                    }"
                 >
-                    {{ b.badge() }}
-                </span>
-            </Link>
-        </section>
+                    <img
+                        src="/images/world-map.jpg"
+                        alt="Peta kota 2D FinQuest Kids dengan 6 bangunan interaktif"
+                        class="block h-full w-full select-none object-cover object-center"
+                        draggable="false"
+                    />
+
+                    <!-- Lapisan atmosfer animasi di atas ilustrasi -->
+                    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+                        <div class="fq-drift absolute left-[5%] top-[4%] h-6 w-20 rounded-full bg-white/45 blur-[2px]" />
+                        <div class="fq-drift-rev absolute right-[10%] top-[6%] h-7 w-24 rounded-full bg-white/40 blur-[2px]" />
+
+                        <!-- Burung melintas -->
+                        <svg class="fq-bird absolute top-[10%] left-0 h-5 w-8 text-[#1e3a5f]/55" viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M2 10 Q9 2 16 10 Q23 2 30 10" />
+                        </svg>
+                        <svg class="fq-bird fq-bird-delay absolute top-[14%] left-0 h-4 w-7 text-[#1e3a5f]/45" viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M2 10 Q9 2 16 10 Q23 2 30 10" />
+                        </svg>
+
+                        <!-- Asap cerobong My Home -->
+                        <span class="fq-smoke absolute left-[17.5%] top-[19%] h-3.5 w-3.5 rounded-full bg-white/80 blur-[1px]" />
+                        <span class="fq-smoke fq-smoke-delay absolute left-[18%] top-[18%] h-3 w-3 rounded-full bg-white/70 blur-[1px]" />
+
+                        <!-- Riak air mancur tengah -->
+                        <div class="absolute left-[50%] top-[50%] h-14 w-24 -translate-x-1/2 -translate-y-1/2">
+                            <span class="fq-ripple absolute inset-0 rounded-full border-2 border-white/85" />
+                            <span class="fq-ripple fq-ripple-delay absolute inset-1 rounded-full border-2 border-cyan-100/85" />
+                        </div>
+
+                        <!-- Kilau emas FinBank, piala Achievement Hall & observatorium -->
+                        <span class="fq-sparkle absolute left-[50%] top-[15%] h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-[#fde68a] shadow-[0_0_16px_6px_rgba(252,211,77,0.85)]" />
+                        <span class="fq-sparkle absolute left-[50%] top-[61%] h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-[#fde68a] shadow-[0_0_16px_6px_rgba(252,211,77,0.85)]" style="animation-delay: 0.8s" />
+                        <span class="fq-sparkle absolute left-[78%] top-[14%] h-3 w-3 rounded-full bg-white shadow-[0_0_12px_4px_rgba(255,255,255,0.85)]" style="animation-delay: 1.4s" />
+                    </div>
+
+                    <!-- Hitbox klik langsung di atas masing-masing bangunan (desktop/tablet) -->
+                    <Link
+                        v-for="b in buildings"
+                        :key="`hit-${b.key}`"
+                        :href="route(b.routeName)"
+                        :aria-label="`Masuk ke ${b.title}`"
+                        :style="b.hit"
+                        class="absolute hidden rounded-3xl transition-all duration-200 sm:block"
+                        :class="hoveredKey === b.key ? 'bg-white/15 ring-4 ring-white/85 shadow-[0_0_28px_rgba(255,255,255,0.65)]' : 'hover:bg-white/10'"
+                        @mouseenter="hoveredKey = b.key"
+                        @focus="hoveredKey = b.key"
+                        @mouseleave="hoveredKey = ''"
+                    />
+
+                    <!-- Pin label mengambang tepat di bawah tiap bangunan (desktop/tablet) -->
+                    <Link
+                        v-for="b in buildings"
+                        :key="`pin-${b.key}`"
+                        :href="route(b.routeName)"
+                        :style="{ left: b.pin.left, top: b.pin.top, animationDelay: b.delay }"
+                        class="fq-pin-float absolute z-10 hidden items-center gap-1.5 rounded-2xl border-2 border-white bg-white/95 px-2.5 py-1 shadow-lg backdrop-blur-sm transition-all duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] sm:inline-flex"
+                        :class="[
+                            b.highlight && b.highlight() ? 'fq-pulse-amber border-[#f5c24b]' : '',
+                            hoveredKey === b.key ? 'scale-110 border-[var(--color-brand)]' : '',
+                        ]"
+                        @mouseenter="hoveredKey = b.key"
+                        @focus="hoveredKey = b.key"
+                        @mouseleave="hoveredKey = ''"
+                    >
+                        <span class="h-2.5 w-2.5 shrink-0 rounded-full" :style="{ backgroundColor: b.color }" aria-hidden="true" />
+                        <span class="whitespace-nowrap text-[11px] font-extrabold text-[var(--color-ink)] md:text-xs">{{ b.title }}</span>
+                        <span
+                            class="whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums"
+                            :class="b.highlight && b.highlight() ? 'bg-[var(--color-accent)] text-white' : 'bg-[var(--color-surface-muted)] text-[var(--color-ink-muted)]'"
+                        >
+                            {{ b.badge() }}
+                        </span>
+                    </Link>
+                </div>
+            </div>
+
+            <!-- Dock Bawah Kompak: Pratinjau Bangunan (desktop) / Grid 3x2 Cepat (mobile) -->
+            <div class="mx-auto w-full max-w-4xl shrink-0">
+                <div class="fq-enter hidden items-center justify-between gap-4 rounded-2xl border border-white/85 bg-white/92 px-4 py-2 shadow-md backdrop-blur-md sm:flex" style="--d: 120ms">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <span
+                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold text-white shadow-xs transition-colors"
+                            :style="{ backgroundColor: activeBuilding.color }"
+                            aria-hidden="true"
+                        >
+                            {{ activeBuilding.title.slice(0, 2).toUpperCase() }}
+                        </span>
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-extrabold text-[var(--color-ink)]">{{ activeBuilding.title }}</p>
+                            <p class="truncate text-xs text-[var(--color-ink-muted)]">{{ activeBuilding.subtitle }}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex shrink-0 items-center gap-1.5">
+                        <button
+                            v-for="b in buildings"
+                            :key="`dock-${b.key}`"
+                            type="button"
+                            :title="b.title"
+                            :aria-label="`Pilih ${b.title}`"
+                            class="h-3 w-3 rounded-full transition-all"
+                            :style="{
+                                backgroundColor: b.color,
+                                opacity: activeBuilding.key === b.key ? 1 : 0.35,
+                                transform: activeBuilding.key === b.key ? 'scale(1.35)' : 'scale(1)',
+                            }"
+                            @mouseenter="hoveredKey = b.key"
+                            @click="hoveredKey = b.key"
+                        />
+                        <Link
+                            :href="route(activeBuilding.routeName)"
+                            class="fq-btn ml-2.5 inline-flex min-h-[36px] items-center rounded-xl bg-[var(--color-brand)] px-4 text-xs font-bold text-white hover:bg-[var(--color-brand-hover)]"
+                        >
+                            Masuk →
+                        </Link>
+                    </div>
+                </div>
+
+                <!-- Grid 3x2 Mobile tanpa scroll -->
+                <div class="grid grid-cols-3 gap-2 rounded-2xl border border-white/85 bg-white/92 p-2 shadow-md backdrop-blur-md sm:hidden">
+                    <Link
+                        v-for="b in buildings"
+                        :key="`mob-${b.key}`"
+                        :href="route(b.routeName)"
+                        class="flex flex-col items-center justify-center rounded-xl border border-white/70 bg-white px-1.5 py-2 text-center shadow-xs active:scale-95"
+                        :class="b.highlight && b.highlight() ? 'fq-pulse-amber border-[#f5c24b]' : ''"
+                    >
+                        <span class="h-2.5 w-2.5 rounded-full" :style="{ backgroundColor: b.color }" aria-hidden="true" />
+                        <span class="mt-1 line-clamp-1 text-[11px] font-extrabold text-[var(--color-ink)]">{{ b.title.replace(' Center', '').replace(' Hall', '') }}</span>
+                        <span class="mt-0.5 line-clamp-1 text-[9px] font-bold text-[var(--color-ink-muted)] tabular-nums">{{ b.badge() }}</span>
+                    </Link>
+                </div>
+            </div>
+        </div>
     </ChildLayout>
 </template>

@@ -2,6 +2,7 @@
 import ChildLayout from '@/Layouts/ChildLayout.vue';
 import AvatarBadge from '@/Components/AvatarBadge.vue';
 import FinBankTabs from '@/Components/FinBankTabs.vue';
+import LandmarkHeader from '@/Components/LandmarkHeader.vue';
 
 defineProps({
     player: { type: Object, required: true },
@@ -24,26 +25,27 @@ const typeLabel = (type) => {
     <Head title="Dompet VRp" />
     <ChildLayout>
         <FinBankTabs />
-        <section class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-center gap-4">
-                    <AvatarBadge :name="player.display_name" :avatar-key="player.avatar_key" :avatars="avatars" size="lg" />
-                    <div>
-                        <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Dompet Utama {{ player.display_name }}</h1>
-                        <p class="mt-1 text-xs font-medium text-[var(--color-ink-muted)]">
-                            Saldo di bawah adalah Virtual Rupiah (VRp) untuk simulasi edukasi dan tidak bisa dicairkan menjadi uang sungguhan.
-                        </p>
-                    </div>
+        <LandmarkHeader
+            :title="`Dompet ${player.display_name}`"
+            subtitle="Saldo Virtual Rupiah (VRp) siap pakai untuk simulasi edukasi."
+            eyebrow="FinBank · Dompet"
+            image="/images/landmarks/finbank.jpg"
+            accent="#1E3A5F"
+            soft-bg="#e6eef7"
+        >
+            <template #aside>
+                <div class="fq-bob">
+                    <AvatarBadge :name="player.display_name" :avatar-key="player.avatar_key" :avatars="avatars" size="md" />
                 </div>
-            </div>
+            </template>
 
-            <div class="mt-6 rounded-xl bg-[var(--color-brand-soft)] p-6">
+            <div class="fq-pop rounded-2xl border border-[#b7d9d9] bg-[var(--color-brand-soft)] p-5">
                 <p class="text-xs font-bold text-[var(--color-brand)]">Saldo Tersedia</p>
                 <p class="mt-1 text-4xl font-extrabold tracking-tight text-[var(--color-ink)] tabular-nums">
                     {{ wallet.balance_label }}
                 </p>
             </div>
-        </section>
+        </LandmarkHeader>
 
         <section class="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
             <h2 class="text-lg font-bold text-[var(--color-ink)]">Riwayat Transaksi Dompet</h2>

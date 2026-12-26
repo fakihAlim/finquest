@@ -1,0 +1,62 @@
+{
+    "id": "/",
+    "name": "FinQuest Kids — Literasi Keuangan Keluarga",
+    "short_name": "FinQuest Kids",
+    "description": "Aplikasi edukasi literasi keuangan keluarga untuk anak usia 11–13 tahun menggunakan mata uang simulasi VRp.",
+    "lang": "id",
+    "dir": "ltr",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "display_override": ["standalone", "minimal-ui"],
+    "orientation": "any",
+    "theme_color": "#0f5c5c",
+    "background_color": "#f7f5ef",
+    "categories": ["education", "finance", "kids"],
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Peta Dunia",
+            "short_name": "Peta",
+            "url": "/play/world",
+            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "FinBank",
+            "short_name": "FinBank",
+            "url": "/play/finbank",
+            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "Belajar & Kuis",
+            "short_name": "Belajar",
+            "url": "/play/learning",
+            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "Misi Harian",
+            "short_name": "Misi",
+            "url": "/play/quests",
+            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+        }
+    ]
+}

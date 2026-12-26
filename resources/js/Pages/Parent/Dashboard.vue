@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import ParentLayout from '@/Layouts/ParentLayout.vue';
 import AvatarBadge from '@/Components/AvatarBadge.vue';
+import AnimatedNumber from '@/Components/AnimatedNumber.vue';
 
 const props = defineProps({
     family: {
@@ -50,41 +51,50 @@ const copyChildLoginInfo = (player) => {
 <template>
     <Head title="Dashboard Orang Tua" />
     <ParentLayout>
-        <div class="flex flex-col gap-4 border-b border-[var(--color-line)] pb-6 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)] sm:text-3xl">{{ family.name }}</h1>
-                <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--color-ink-muted)]">
-                    <span>Zona waktu {{ family.timezone }} · Kode Login Anak:</span>
-                    <strong class="rounded bg-[var(--color-accent-soft)] px-2 py-0.5 font-bold tracking-wider text-[var(--color-accent)] tabular-nums">
-                        {{ family.family_code }}
-                    </strong>
-                    <button
-                        type="button"
-                        class="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] px-2.5 text-xs font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]"
-                        @click="copyText(family.family_code, 'code')"
-                    >
-                        {{ copiedState === 'code' ? 'Tersalin!' : 'Salin Kode' }}
-                    </button>
-                </p>
+        <div class="fq-enter flex flex-col gap-4 rounded-3xl border-2 border-white/85 bg-white/92 p-5 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-4">
+                <div class="hidden h-16 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-white shadow-sm sm:block">
+                    <img src="/images/landmarks/my-home.jpg" alt="Family World" class="h-full w-full object-cover" />
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)] sm:text-3xl">{{ family.name }}</h1>
+                    <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--color-ink-muted)]">
+                        <span>Zona waktu {{ family.timezone }} · Kode Login Anak:</span>
+                        <strong class="rounded bg-[var(--color-accent-soft)] px-2 py-0.5 font-bold tracking-wider text-[var(--color-accent)] tabular-nums">
+                            {{ family.family_code }}
+                        </strong>
+                        <button
+                            type="button"
+                            class="fq-btn inline-flex min-h-[34px] items-center rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] px-2.5 text-xs font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]"
+                            @click="copyText(family.family_code, 'code')"
+                        >
+                            {{ copiedState === 'code' ? 'Tersalin!' : 'Salin Kode' }}
+                        </button>
+                    </p>
+                </div>
             </div>
             <Link
                 :href="route('parent.players.index')"
-                class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)]"
+                class="fq-btn inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)]"
             >
                 Kelola Akun Anak
             </Link>
         </div>
 
         <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Ringkasan keluarga">
-            <div class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+            <div class="fq-card fq-pop rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5" style="--d: 60ms">
                 <p class="text-xs font-semibold text-[var(--color-ink-muted)]">Total Akun Anak</p>
-                <p class="mt-2 text-3xl font-extrabold text-[var(--color-ink)] tabular-nums">{{ stats.total_children }}</p>
+                <p class="mt-2 text-3xl font-extrabold text-[var(--color-ink)]">
+                    <AnimatedNumber :value="Number(stats.total_children)" />
+                </p>
             </div>
-            <div class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+            <div class="fq-card fq-pop rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5" style="--d: 120ms">
                 <p class="text-xs font-semibold text-[var(--color-ink-muted)]">Akun Aktif</p>
-                <p class="mt-2 text-3xl font-extrabold text-[var(--color-brand)] tabular-nums">{{ stats.active_children }}</p>
+                <p class="mt-2 text-3xl font-extrabold text-[var(--color-brand)]">
+                    <AnimatedNumber :value="Number(stats.active_children)" />
+                </p>
             </div>
-            <div class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5 sm:col-span-2 lg:col-span-1">
+            <div class="fq-card fq-pop rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5 sm:col-span-2 lg:col-span-1" style="--d: 180ms">
                 <p class="text-xs font-semibold text-[var(--color-ink-muted)]">Kode Keluarga</p>
                 <p class="mt-2 text-2xl font-extrabold tracking-wider text-[var(--color-parent)] tabular-nums">{{ family.family_code }}</p>
             </div>

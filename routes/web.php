@@ -93,6 +93,8 @@ Route::middleware(['auth', 'role:parent'])->prefix('parent')->name('parent.')->g
 
     Route::get('/settings/economy', [FamilyInsightsController::class, 'editEconomy'])->name('economy.edit');
     Route::patch('/settings/economy', [FamilyInsightsController::class, 'updateEconomy'])->name('economy.update');
+    Route::post('/settings/economy/products', [FamilyInsightsController::class, 'storeFamilyDepositProduct'])->name('economy.products.store');
+    Route::patch('/settings/economy/products/{product}', [FamilyInsightsController::class, 'updateFamilyDepositProduct'])->name('economy.products.update');
     Route::get('/reports', [FamilyInsightsController::class, 'reports'])->name('reports.index');
 
     Route::get('/notifications', [ParentNotificationController::class, 'index'])->name('notifications.index');
@@ -165,6 +167,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/gamification/players/{player}/adjust-xp', [GamificationAdminController::class, 'adjustXp'])->name('gamification.players.adjust-xp');
 
     Route::get('/economy', [EconomyAdminController::class, 'index'])->name('economy.index');
+    Route::post('/economy/products', [EconomyAdminController::class, 'storeProduct'])->name('economy.products.store');
     Route::patch('/economy/products/{product}', [EconomyAdminController::class, 'updateProduct'])->name('economy.products.update');
     Route::patch('/economy/xp-rules/{rule}', [EconomyAdminController::class, 'updateXpRule'])->name('economy.xp-rules.update');
     Route::patch('/economy/levels/{threshold}', [EconomyAdminController::class, 'updateLevel'])->name('economy.levels.update');

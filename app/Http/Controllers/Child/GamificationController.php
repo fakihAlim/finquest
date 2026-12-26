@@ -49,21 +49,35 @@ class GamificationController extends Controller
             ->whereIn('period_key', [$dailyPeriod, $weeklyPeriod, 'special'])
             ->get()
             ->filter(fn (PlayerQuest $pq) => $pq->quest !== null && $pq->quest->is_active)
-            ->map(fn (PlayerQuest $pq) => [
-                'id' => $pq->id,
-                'title' => $pq->quest->title,
-                'description' => $pq->quest->description,
-                'frequency' => $pq->quest->frequency,
-                'progress_value' => (int) $pq->progress_value,
-                'target_value' => (int) $pq->target_value,
-                'progress_percent' => $pq->target_value > 0
-                    ? (int) min(100, round(($pq->progress_value / $pq->target_value) * 100))
-                    : 0,
-                'xp_reward' => (int) $pq->quest->xp_reward,
-                'vrp_reward' => (int) $pq->quest->vrp_reward,
-                'vrp_reward_label' => $pq->quest->vrp_reward > 0 ? CurrencyHelper::formatVrp((int) $pq->quest->vrp_reward) : null,
-                'status' => $pq->status,
-            ])
+            ->map(function (PlayerQuest $pq): array {
+                [$actionUrl, $actionLabel] = match ($pq->quest->rule_type) {
+                    'complete_lesson' => [route('play.learning.index'), 'Buka Pelajaran'],
+                    'complete_module' => [route('play.learning.index'), 'Buka Modul'],
+                    'pass_quiz' => [route('play.learning.index'), 'Kerjakan Kuis'],
+                    'savings_deposit' => [route('play.finbank.savings'), 'Setor Tabungan'],
+                    'open_deposit' => [route('play.finbank.deposits'), 'Buka Deposito'],
+                    default => [route('play.world'), 'Kerjakan di Peta'],
+                };
+
+                return [
+                    'id' => $pq->id,
+                    'title' => $pq->quest->title,
+                    'description' => $pq->quest->description,
+                    'frequency' => $pq->quest->frequency,
+                    'rule_type' => $pq->quest->rule_type,
+                    'action_url' => $actionUrl,
+                    'action_label' => $actionLabel,
+                    'progress_value' => (int) $pq->progress_value,
+                    'target_value' => (int) $pq->target_value,
+                    'progress_percent' => $pq->target_value > 0
+                        ? (int) min(100, round(($pq->progress_value / $pq->target_value) * 100))
+                        : 0,
+                    'xp_reward' => (int) $pq->quest->xp_reward,
+                    'vrp_reward' => (int) $pq->quest->vrp_reward,
+                    'vrp_reward_label' => $pq->quest->vrp_reward > 0 ? CurrencyHelper::formatVrp((int) $pq->quest->vrp_reward) : null,
+                    'status' => $pq->status,
+                ];
+            })
             ->values();
 
         return Inertia::render('Child/Quests/Index', [

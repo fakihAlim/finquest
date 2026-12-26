@@ -20,9 +20,18 @@ const submit = () => {
 <template>
     <Head title="Daftar Akun Orang Tua" />
     <GuestLayout>
-        <div class="mx-auto max-w-lg rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8">
-            <h1 class="text-2xl font-bold tracking-tight text-[var(--color-ink)]">Daftar Akun Orang Tua</h1>
-            <p class="mt-2 text-sm text-[var(--color-ink-muted)]">
+        <div class="fq-enter mx-auto max-w-lg overflow-hidden rounded-3xl border-2 border-white/85 bg-white/95 shadow-xl backdrop-blur-md">
+            <div class="relative h-24 overflow-hidden">
+                <img src="/images/landmarks/my-home.jpg" alt="Buat Family World" class="h-full w-full object-cover object-center" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0f5c5c]/80 via-[#0f5c5c]/25 to-transparent" />
+                <div class="absolute bottom-3 left-6 right-6 text-white">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#fde68a]">Gratis · Tanpa Verifikasi Email</p>
+                    <h1 class="text-xl font-extrabold tracking-tight">Daftar Akun Orang Tua</h1>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-7">
+            <p class="text-sm text-[var(--color-ink-muted)]">
                 Setelah mendaftar, Anda dapat langsung membuat Family World dan akun anak tanpa menunggu verifikasi email.
             </p>
 
@@ -64,9 +73,11 @@ const submit = () => {
                         v-model="form.password"
                         type="password"
                         autocomplete="new-password"
+                        minlength="8"
                         required
                         class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3.5 text-sm text-[var(--color-ink)]"
                     />
+                    <p class="mt-1 text-xs text-[var(--color-ink-muted)]">Minimal 8 karakter.</p>
                     <p v-if="form.errors.password" role="alert" class="mt-1.5 text-xs font-medium text-[var(--color-danger)]">
                         {{ form.errors.password }}
                     </p>
@@ -104,9 +115,9 @@ const submit = () => {
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
+                    class="fq-btn inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
                 >
-                    {{ form.processing ? 'Mendaftarkan akun...' : 'Daftar sebagai Orang Tua' }}
+                    {{ form.processing ? 'Mendaftarkan akun...' : 'Daftar sebagai Orang Tua →' }}
                 </button>
             </form>
 
@@ -116,6 +127,7 @@ const submit = () => {
                     Masuk di sini
                 </Link>
             </p>
+            </div>
         </div>
     </GuestLayout>
 </template>
