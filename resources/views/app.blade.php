@@ -8,10 +8,12 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="FinQuest Kids">
-        <link rel="manifest" href="/manifest.webmanifest">
-        <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-        <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+        <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+        <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/icon-192.png') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('icons/apple-touch-icon.png') }}">
         <script>
+            window.__FQ_BASE_PATH__ = @json(rtrim((string) (parse_url(config('app.url'), PHP_URL_PATH) ?: ''), '/'));
+            window.__FQ_SW_URL__ = @json(asset('sw.js'));
             try {
                 var savedMotion = localStorage.getItem('fq_motion');
                 document.documentElement.dataset.motion = savedMotion === 'reduced' ? 'reduced' : 'on';

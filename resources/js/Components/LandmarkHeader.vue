@@ -1,5 +1,8 @@
 <script setup>
-defineProps({
+import { computed } from 'vue';
+import { assetUrl } from '@/lib/asset';
+
+const props = defineProps({
     title: { type: String, required: true },
     subtitle: { type: String, default: '' },
     eyebrow: { type: String, default: '' },
@@ -9,6 +12,8 @@ defineProps({
     backLabel: { type: String, default: 'Peta Dunia' },
     backRoute: { type: String, default: 'play.world' },
 });
+
+const resolvedImage = computed(() => assetUrl(props.image));
 </script>
 
 <template>
@@ -25,7 +30,7 @@ defineProps({
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div class="fq-bob relative h-24 w-full shrink-0 overflow-hidden rounded-2xl border-2 border-white shadow-md sm:h-24 sm:w-32">
                     <img
-                        :src="image"
+                        :src="resolvedImage"
                         :alt="title"
                         class="h-full w-full object-cover object-center"
                     />

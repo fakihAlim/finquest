@@ -3,6 +3,9 @@ import { ref } from 'vue';
 import ParentLayout from '@/Layouts/ParentLayout.vue';
 import AvatarBadge from '@/Components/AvatarBadge.vue';
 import AnimatedNumber from '@/Components/AnimatedNumber.vue';
+import { assetUrl } from '@/lib/asset';
+
+const homeThumbSrc = assetUrl('/images/landmarks/my-home.jpg');
 
 const props = defineProps({
     family: {
@@ -42,7 +45,7 @@ const copyText = async (text, label) => {
 };
 
 const copyChildLoginInfo = (player) => {
-    const loginUrl = typeof window !== 'undefined' ? `${window.location.origin}/child/login` : '/child/login';
+    const loginUrl = typeof window !== 'undefined' ? `${window.location.origin}${assetUrl('/child/login')}` : assetUrl('/child/login');
     const text = `Masuk FinQuest Kids\nLink: ${loginUrl}\nKode Keluarga: ${props.family.family_code}\nUsername: ${player.login_username}\n(PIN diberikan terpisah oleh orang tua)`;
     copyText(text, `child-${player.id}`);
 };
@@ -54,7 +57,7 @@ const copyChildLoginInfo = (player) => {
         <div class="fq-enter flex flex-col gap-4 rounded-3xl border-2 border-white/85 bg-white/92 p-5 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-center gap-4">
                 <div class="hidden h-16 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-white shadow-sm sm:block">
-                    <img src="/images/landmarks/my-home.jpg" alt="Family World" class="h-full w-full object-cover" />
+                    <img :src="homeThumbSrc" alt="Family World" class="h-full w-full object-cover" />
                 </div>
                 <div>
                     <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)] sm:text-3xl">{{ family.name }}</h1>

@@ -1,16 +1,20 @@
 <script setup>
+import { assetUrl } from '@/lib/asset';
+
 defineProps({
     compact: {
         type: Boolean,
         default: false,
     },
 });
+
+const logoSrc = assetUrl('/icons/icon-192.png');
 </script>
 
 <template>
     <span class="fq-coin-hover inline-flex items-center gap-2.5 select-none">
         <img
-            src="/icons/icon-192.png"
+            :src="logoSrc"
             alt="Logo FinQuest Kids"
             class="fq-coin-target h-9 w-9 shrink-0 rounded-xl shadow-sm transition-transform"
             width="36"

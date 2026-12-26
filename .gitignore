@@ -22,3 +22,14 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/android-twa/app/
+/android-twa/build/
+/android-twa/.gradle/
+/android-twa/gradle/
+/android-twa/*.keystore
+/android-twa/*.jks
+/android-twa/*.apk
+/android-twa/*.aab
+/android-twa/*.idsig
+/android-twa/gradlew*
+/android-twa/local.properties

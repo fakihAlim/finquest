@@ -1,10 +1,13 @@
-const CACHE_NAME = 'finquest-static-v2';
+const CACHE_NAME = 'finquest-static-v3';
+const BASE_PATH = new URL(self.registration.scope).pathname.replace(/\/$/, '');
+const OFFLINE_URL = `${BASE_PATH}/offline.html`;
+
 const STATIC_ASSETS = [
-    '/offline.html',
-    '/manifest.webmanifest',
-    '/icons/icon-192.png',
-    '/icons/icon-512.png',
-    '/icons/apple-touch-icon.png',
+    OFFLINE_URL,
+    `${BASE_PATH}/manifest.webmanifest`,
+    `${BASE_PATH}/icons/icon-192.png`,
+    `${BASE_PATH}/icons/icon-512.png`,
+    `${BASE_PATH}/icons/apple-touch-icon.png`,
 ];
 
 self.addEventListener('install', (event) => {
@@ -41,11 +44,11 @@ self.addEventListener('fetch', (event) => {
     }
 
     const isStaticAsset =
-        url.pathname.startsWith('/build/') ||
-        url.pathname.startsWith('/images/') ||
-        url.pathname.startsWith('/icons/') ||
-        url.pathname === '/manifest.webmanifest' ||
-        url.pathname === '/offline.html';
+        url.pathname.startsWith(`${BASE_PATH}/build/`) ||
+        url.pathname.startsWith(`${BASE_PATH}/images/`) ||
+        url.pathname.startsWith(`${BASE_PATH}/icons/`) ||
+        url.pathname === `${BASE_PATH}/manifest.webmanifest` ||
+        url.pathname === OFFLINE_URL;
 
     if (isStaticAsset) {
         event.respondWith(
@@ -67,6 +70,6 @@ self.addEventListener('fetch', (event) => {
 
     // Navigasi HTML: selalu network-first, hanya fallback ke halaman offline saat benar-benar terputus.
     if (request.mode === 'navigate') {
-        event.respondWith(fetch(request).catch(() => caches.match('/offline.html')));
+        event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
     }
 });

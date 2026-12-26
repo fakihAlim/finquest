@@ -4,6 +4,7 @@ import BrandMark from '@/Components/BrandMark.vue';
 import FlashBanner from '@/Components/FlashBanner.vue';
 import { useMotion } from '@/composables/useMotion';
 import { usePwaInstall } from '@/composables/usePwaInstall';
+import { assetUrl } from '@/lib/asset';
 
 defineProps({
     fullViewport: {
@@ -15,6 +16,7 @@ defineProps({
 const page = usePage();
 const { motionEnabled, toggleMotion } = useMotion();
 const { canInstall, promptInstall } = usePwaInstall();
+const worldMapBg = assetUrl('/images/world-map.jpg');
 </script>
 
 <template>
@@ -24,7 +26,7 @@ const { canInstall, promptInstall } = usePwaInstall();
     >
         <!-- Latar ilustrasi peta dunia lembut di seluruh halaman guest & auth -->
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden opacity-25">
-            <img src="/images/world-map.jpg" alt="" class="h-full w-full scale-105 object-cover object-center blur-[2px]" />
+            <img :src="worldMapBg" alt="" class="h-full w-full scale-105 object-cover object-center blur-[2px]" />
             <div class="absolute inset-0 bg-gradient-to-b from-[#eaf7fd]/80 via-[#f3f9f2]/85 to-[#f7f5ef]/95" />
         </div>
         <header class="sticky top-0 z-30 shrink-0 border-b border-[var(--color-line)] bg-[var(--color-surface)]/95 backdrop-blur-md">

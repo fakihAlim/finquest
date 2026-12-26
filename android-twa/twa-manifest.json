@@ -1,0 +1,64 @@
+{
+    "packageId": "id.my.yodi.finquest",
+    "host": "yodi.my.id",
+    "name": "FinQuest Kids",
+    "launcherName": "FinQuest",
+    "display": "standalone",
+    "themeColor": "#0F5C5C",
+    "themeColorDark": "#0A4646",
+    "navigationColor": "#0F5C5C",
+    "navigationColorDark": "#0A4646",
+    "navigationDividerColor": "#D9D3C5",
+    "navigationDividerColorDark": "#182125",
+    "backgroundColor": "#F7F5EF",
+    "enableNotifications": false,
+    "startUrl": "/money/",
+    "iconUrl": "https://yodi.my.id/money/icons/icon-512.png",
+    "maskableIconUrl": "https://yodi.my.id/money/icons/icon-maskable-512.png",
+    "splashScreenFadeOutDuration": 300,
+    "signingKey": {
+        "path": "./finquest-upload.keystore",
+        "alias": "finquest"
+    },
+    "appVersionName": "1.0.0",
+    "appVersionCode": 1,
+    "shortcuts": [
+        {
+            "name": "Peta Dunia",
+            "shortName": "Peta",
+            "url": "https://yodi.my.id/money/play/world",
+            "chosenIconUrl": "https://yodi.my.id/money/icons/icon-192.png"
+        },
+        {
+            "name": "FinBank",
+            "shortName": "FinBank",
+            "url": "https://yodi.my.id/money/play/finbank",
+            "chosenIconUrl": "https://yodi.my.id/money/icons/icon-192.png"
+        },
+        {
+            "name": "Belajar & Kuis",
+            "shortName": "Belajar",
+            "url": "https://yodi.my.id/money/play/learning",
+            "chosenIconUrl": "https://yodi.my.id/money/icons/icon-192.png"
+        },
+        {
+            "name": "Misi Harian",
+            "shortName": "Misi",
+            "url": "https://yodi.my.id/money/play/quests",
+            "chosenIconUrl": "https://yodi.my.id/money/icons/icon-192.png"
+        }
+    ],
+    "generatorApp": "bubblewrap-cli",
+    "webManifestUrl": "https://yodi.my.id/money/manifest.webmanifest",
+    "fallbackType": "customtabs",
+    "features": {},
+    "alphaDependencies": {
+        "enabled": false
+    },
+    "enableSiteSettingsShortcut": true,
+    "isChromeOSOnly": false,
+    "isMetaQuest": false,
+    "minSdkVersion": 21,
+    "orientation": "default",
+    "fingerprints": []
+}

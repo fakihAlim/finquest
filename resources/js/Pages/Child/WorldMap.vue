@@ -3,6 +3,9 @@ import { ref, computed } from 'vue';
 import ChildLayout from '@/Layouts/ChildLayout.vue';
 import AvatarBadge from '@/Components/AvatarBadge.vue';
 import AnimatedNumber from '@/Components/AnimatedNumber.vue';
+import { assetUrl } from '@/lib/asset';
+
+const worldMapSrc = assetUrl('/images/world-map.jpg');
 
 const props = defineProps({
     familyName: { type: String, default: 'Keluarga' },
@@ -150,7 +153,7 @@ const onLeave = () => {
                     }"
                 >
                     <img
-                        src="/images/world-map.jpg"
+                        :src="worldMapSrc"
                         alt="Peta kota 2D FinQuest Kids dengan 6 bangunan interaktif"
                         class="block h-full w-full select-none object-cover object-center"
                         draggable="false"

@@ -35,7 +35,9 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
         window.location.hostname === '127.0.0.1';
     if (window.location.protocol === 'https:' || isLocal) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js').catch(() => {
+            const basePath = typeof window.__FQ_BASE_PATH__ === 'string' ? window.__FQ_BASE_PATH__ : '';
+            const swUrl = window.__FQ_SW_URL__ || `${basePath}/sw.js`;
+            navigator.serviceWorker.register(swUrl, { scope: `${basePath}/` }).catch(() => {
                 // Registrasi SW bersifat progresif dan tidak boleh menghalangi aplikasi.
             });
         });

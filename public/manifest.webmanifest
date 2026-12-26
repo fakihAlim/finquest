@@ -1,12 +1,12 @@
 {
-    "id": "/",
+    "id": "./",
     "name": "FinQuest Kids — Literasi Keuangan Keluarga",
     "short_name": "FinQuest Kids",
     "description": "Aplikasi edukasi literasi keuangan keluarga untuk anak usia 11–13 tahun menggunakan mata uang simulasi VRp.",
     "lang": "id",
     "dir": "ltr",
-    "start_url": "/",
-    "scope": "/",
+    "start_url": "./",
+    "scope": "./",
     "display": "standalone",
     "display_override": ["standalone", "minimal-ui"],
     "orientation": "any",
@@ -15,19 +15,19 @@
     "categories": ["education", "finance", "kids"],
     "icons": [
         {
-            "src": "/icons/icon-192.png",
+            "src": "./icons/icon-192.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/icons/icon-512.png",
+            "src": "./icons/icon-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/icons/icon-maskable-512.png",
+            "src": "./icons/icon-maskable-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
@@ -37,26 +37,26 @@
         {
             "name": "Peta Dunia",
             "short_name": "Peta",
-            "url": "/play/world",
-            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+            "url": "./play/world",
+            "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
         },
         {
             "name": "FinBank",
             "short_name": "FinBank",
-            "url": "/play/finbank",
-            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+            "url": "./play/finbank",
+            "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
         },
         {
             "name": "Belajar & Kuis",
             "short_name": "Belajar",
-            "url": "/play/learning",
-            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+            "url": "./play/learning",
+            "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
         },
         {
             "name": "Misi Harian",
             "short_name": "Misi",
-            "url": "/play/quests",
-            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+            "url": "./play/quests",
+            "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
         }
     ]
 }

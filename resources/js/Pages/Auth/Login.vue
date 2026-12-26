@@ -1,6 +1,9 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
+import { assetUrl } from '@/lib/asset';
+
+const bannerSrc = assetUrl('/images/landmarks/my-home.jpg');
 
 const form = useForm({
     email: '',
@@ -20,7 +23,7 @@ const submit = () => {
     <GuestLayout full-viewport>
         <div class="fq-enter mx-auto w-full max-w-md overflow-hidden rounded-3xl border-2 border-white/85 bg-white/95 shadow-xl backdrop-blur-md">
             <div class="relative h-24 overflow-hidden">
-                <img src="/images/landmarks/my-home.jpg" alt="FinQuest Family World" class="h-full w-full object-cover object-center" />
+                <img :src="bannerSrc" alt="FinQuest Family World" class="h-full w-full object-cover object-center" />
                 <div class="absolute inset-0 bg-gradient-to-t from-[#1e3a5f]/75 via-[#1e3a5f]/25 to-transparent" />
                 <div class="absolute bottom-3 left-5 right-5 text-white">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-[#dbeafe]">Portal Keluarga & Admin</p>
