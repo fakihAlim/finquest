@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.vue';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --color-paper: #f7f5ef;
+    --color-surface: #ffffff;
+    --color-surface-muted: #efeae0;
+    --color-line: #d9d3c5;
+    --color-ink: #182125;
+    --color-ink-muted: #4b575d;
+    --color-brand: #0f5c5c;
+    --color-brand-hover: #0a4646;
+    --color-brand-soft: #e2efef;
+    --color-parent: #1e3a5f;
+    --color-parent-hover: #152b47;
+    --color-parent-soft: #e6eef7;
+    --color-accent: #9a5b06;
+    --color-accent-soft: #fcf0d8;
+    --color-danger: #9f1d2c;
+    --color-danger-soft: #fdecef;
+}
+
+@layer base {
+    html {
+        background-color: var(--color-paper);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+    }
+
+    body {
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type='checkbox'],
+    input[type='radio'] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled,
+    textarea:disabled {
+        cursor: not-allowed;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+    }
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

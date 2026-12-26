@@ -1,0 +1,175 @@
+<script setup>
+import { useForm } from '@inertiajs/vue3';
+import AdminLayout from '@/Layouts/AdminLayout.vue';
+
+const props = defineProps({
+    categories: { type: Array, required: true },
+});
+
+const catForm = useForm({ title: '', description: '' });
+const modForm = useForm({
+    category_id: props.categories[0]?.id ?? '',
+    title: '',
+    summary: '',
+    difficulty: 'pemula',
+});
+const lessonForm = useForm({
+    module_id: props.categories[0]?.modules?.[0]?.id ?? '',
+    title: '',
+    body: '',
+    content_type: 'article',
+    estimated_minutes: 5,
+});
+const quizForm = useForm({
+    module_id: props.categories[0]?.modules?.[0]?.id ?? '',
+    title: '',
+    pass_score: 75,
+    max_attempts: 5,
+});
+const qForm = useForm({
+    quiz_id: props.categories[0]?.modules?.[0]?.quizzes?.[0]?.id ?? '',
+    question_text: '',
+    option_a: '',
+    option_b: '',
+    option_c: '',
+    option_d: '',
+    correct_option: 'a',
+    explanation: '',
+});
+const toggleForm = useForm({});
+
+const allModules = () => props.categories.flatMap((c) => c.modules.map((m) => ({ ...m, categoryTitle: c.title })));
+const allQuizzes = () => allModules().flatMap((m) => m.quizzes.map((q) => ({ ...q, moduleTitle: m.title })));
+
+const addCategory = () => catForm.post(route('admin.learning.categories.store'), { onSuccess: () => catForm.reset() });
+const addModule = () => modForm.post(route('admin.learning.modules.store'), { onSuccess: () => modForm.reset('title', 'summary') });
+const addLesson = () => lessonForm.post(route('admin.learning.lessons.store'), { onSuccess: () => lessonForm.reset('title', 'body') });
+const addQuiz = () => quizForm.post(route('admin.learning.quizzes.store'), { onSuccess: () => quizForm.reset('title') });
+const addQuestion = () =>
+    qForm.post(route('admin.learning.questions.store'), {
+        onSuccess: () => qForm.reset('question_text', 'option_a', 'option_b', 'option_c', 'option_d', 'explanation'),
+    });
+const toggleLesson = (id) => toggleForm.patch(route('admin.learning.lessons.toggle', id), { preserveScroll: true });
+</script>
+
+<template>
+    <Head title="Admin: Konten Pembelajaran" />
+    <AdminLayout>
+        <div class="border-b border-[var(--color-line)] pb-5">
+            <h1 class="text-2xl font-extrabold tracking-tight">Konten Pembelajaran & Kuis</h1>
+            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">Tambah kategori, modul, pelajaran, kuis, dan pertanyaan pilihan ganda.</p>
+        </div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-2">
+            <form class="space-y-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5" @submit.prevent="addCategory">
+                <h2 class="text-base font-bold">Tambah Kategori</h2>
+                <input v-model="catForm.title" type="text" placeholder="Judul kategori" required class="block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm" />
+                <input v-model="catForm.description" type="text" placeholder="Deskripsi singkat" class="block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm" />
+                <button type="submit" :disabled="catForm.processing" class="min-h-[42px] rounded-xl bg-[var(--color-parent)] px-4 text-sm font-bold text-white">Simpan Kategori</button>
+            </form>
+
+            <form class="space-y-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5" @submit.prevent="addModule">
+                <h2 class="text-base font-bold">Tambah Modul</h2>
+                <select v-model="modForm.category_id" required class="block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm">
+                    <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.title }}</option>
+                </select>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <input v-model="modForm.title" type="text" placeholder="Judul modul" required class="min-h-[42px] rounded-xl border border-[var(--color-line)] px-3 text-sm" />
+                    <select v-model="modForm.difficulty" class="min-h-[42px] rounded-xl border border-[var(--color-line)] px-3 text-sm">
+                        <option value="pemula">Pemula</option>
+                        <option value="menengah">Menengah</option>
+                        <option value="lanjut">Lanjut</option>
+                    </select>
+                </div>
+                <input v-model="modForm.summary" type="text" placeholder="Ringkasan modul" class="block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm" />
+                <button type="submit" :disabled="modForm.processing" class="min-h-[42px] rounded-xl bg-[var(--color-parent)] px-4 text-sm font-bold text-white">Simpan Modul</button>
+            </form>
+
+            <form class="space-y-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5" @submit.prevent="addLesson">
+                <h2 class="text-base font-bold">Tambah Pelajaran</h2>
+                <select v-model="lessonForm.module_id" required class="block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm">
+                    <option v-for="m in allModules()" :key="m.id" :value="m.id">{{ m.categoryTitle }} / {{ m.title }}</option>
+                </select>
+                <input v-model="lessonForm.title" type="text" placeholder="Judul pelajaran" required class="block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm" />
+                <textarea v-model="lessonForm.body" rows="3" placeholder="Isi materi (pisahkan paragraf dengan baris kosong)" required class="block w-full rounded-xl border border-[var(--color-line)] p-3 text-sm"></textarea>
+                <div class="flex gap-2">
+                    <select v-model="lessonForm.content_type" class="min-h-[42px] rounded-xl border border-[var(--color-line)] px-3 text-sm">
+                        <option value="article">Artikel</option>
+                        <option value="illustrated">Ilustrasi</option>
+                        <option value="interactive">Interaktif</option>
+                    </select>
+                    <input v-model="lessonForm.estimated_minutes" type="number" min="1" max="60" class="w-24 min-h-[42px] rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
+                    <button type="submit" :disabled="lessonForm.processing" class="min-h-[42px] rounded-xl bg-[var(--color-brand)] px-4 text-sm font-bold text-white">Simpan</button>
+                </div>
+            </form>
+
+            <form class="space-y-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5" @submit.prevent="addQuestion">
+                <h2 class="text-base font-bold">Tambah Pertanyaan Kuis</h2>
+                <select v-model="qForm.quiz_id" required class="block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm">
+                    <option v-for="q in allQuizzes()" :key="q.id" :value="q.id">{{ q.moduleTitle }}: {{ q.title }}</option>
+                </select>
+                <input v-model="qForm.question_text" type="text" placeholder="Teks pertanyaan" required class="block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm" />
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <input v-model="qForm.option_a" type="text" placeholder="Opsi A" required class="min-h-[40px] rounded-lg border border-[var(--color-line)] px-3 text-xs" />
+                    <input v-model="qForm.option_b" type="text" placeholder="Opsi B" required class="min-h-[40px] rounded-lg border border-[var(--color-line)] px-3 text-xs" />
+                    <input v-model="qForm.option_c" type="text" placeholder="Opsi C" required class="min-h-[40px] rounded-lg border border-[var(--color-line)] px-3 text-xs" />
+                    <input v-model="qForm.option_d" type="text" placeholder="Opsi D" required class="min-h-[40px] rounded-lg border border-[var(--color-line)] px-3 text-xs" />
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <select v-model="qForm.correct_option" class="min-h-[42px] rounded-xl border border-[var(--color-line)] px-3 text-sm">
+                        <option value="a">Benar: A</option>
+                        <option value="b">Benar: B</option>
+                        <option value="c">Benar: C</option>
+                        <option value="d">Benar: D</option>
+                    </select>
+                    <input v-model="qForm.explanation" type="text" placeholder="Pembahasan (opsional)" class="min-h-[42px] flex-1 rounded-xl border border-[var(--color-line)] px-3 text-sm" />
+                    <button type="submit" :disabled="qForm.processing" class="min-h-[42px] rounded-xl bg-[var(--color-brand)] px-4 text-sm font-bold text-white">Tambah Soal</button>
+                </div>
+            </form>
+        </div>
+
+        <form class="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5" @submit.prevent="addQuiz">
+            <div class="min-w-[200px] flex-1">
+                <label class="block text-xs font-semibold">Modul untuk Kuis Baru</label>
+                <select v-model="quizForm.module_id" class="mt-1 block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm">
+                    <option v-for="m in allModules()" :key="m.id" :value="m.id">{{ m.title }}</option>
+                </select>
+            </div>
+            <div class="min-w-[200px] flex-1">
+                <label class="block text-xs font-semibold">Judul Kuis</label>
+                <input v-model="quizForm.title" type="text" required class="mt-1 block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm" />
+            </div>
+            <div>
+                <label class="block text-xs font-semibold">Nilai Lulus</label>
+                <input v-model="quizForm.pass_score" type="number" min="1" max="100" class="mt-1 w-24 min-h-[42px] rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
+            </div>
+            <button type="submit" :disabled="quizForm.processing" class="min-h-[42px] rounded-xl bg-[var(--color-parent)] px-4 text-sm font-bold text-white">Buat Kuis</button>
+        </form>
+
+        <section class="mt-8 space-y-4">
+            <h2 class="text-lg font-bold">Struktur Konten Saat Ini</h2>
+            <div v-for="cat in categories" :key="cat.id" class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+                <h3 class="text-base font-extrabold text-[var(--color-parent)]">{{ cat.title }}</h3>
+                <div v-for="mod in cat.modules" :key="mod.id" class="mt-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] p-4">
+                    <p class="font-bold">{{ mod.title }} <span class="text-xs font-normal text-[var(--color-ink-muted)]">({{ mod.difficulty }})</span></p>
+                    <ul class="mt-2 space-y-1.5 text-sm">
+                        <li v-for="l in mod.lessons" :key="l.id" class="flex items-center justify-between gap-2">
+                            <span>{{ l.title }} <span class="text-xs text-[var(--color-ink-muted)]">({{ l.estimated_minutes }} mnt)</span></span>
+                            <button
+                                type="button"
+                                class="rounded-md px-2.5 py-1 text-xs font-bold"
+                                :class="l.is_published ? 'bg-[var(--color-brand-soft)] text-[var(--color-brand)]' : 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]'"
+                                @click="toggleLesson(l.id)"
+                            >
+                                {{ l.is_published ? 'Terbit (Sembunyikan)' : 'Draf (Terbitkan)' }}
+                            </button>
+                        </li>
+                    </ul>
+                    <p v-for="q in mod.quizzes" :key="q.id" class="mt-2 text-xs font-semibold text-[var(--color-parent)]">
+                        Kuis: {{ q.title }} ({{ q.questions_count }} soal · lulus {{ q.pass_score }})
+                    </p>
+                </div>
+            </div>
+        </section>
+    </AdminLayout>
+</template>
