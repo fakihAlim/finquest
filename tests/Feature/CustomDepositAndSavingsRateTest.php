@@ -10,10 +10,13 @@ use App\Domain\Finance\Actions\TransferWalletToSavingsAction;
 use App\Domain\Finance\Models\Deposit;
 use App\Domain\Finance\Models\FinancialProduct;
 use App\Domain\Finance\Models\InterestAccrual;
+use App\Domain\Gamification\Models\LevelThreshold;
+use App\Domain\Gamification\Models\XpRule;
 use App\Domain\Identity\Enums\PlatformRole;
 use App\Domain\Player\Actions\CreateChildAccountAction;
 use App\Models\User;
 use Database\Seeders\FinancialFoundationSeeder;
+use Database\Seeders\GamificationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -159,5 +162,128 @@ class CustomDepositAndSavingsRateTest extends TestCase
 
         $this->expectException(ValidationException::class);
         app(OpenDepositAction::class)->execute($childB->user, $childB, 45, 50000, (string) Str::uuid());
+    }
+
+    public function test_admin_can_bulk_save_economy_xp_rules_and_levels_atomically(): void
+    {
+        $this->seed(GamificationSeeder::class);
+
+        $admin = User::factory()->create(['platform_role' => PlatformRole::Admin]);
+        $parent = User::factory()->create();
+        $family = app(CreateFamilyAction::class)->execute($parent, 'Keluarga Bulk');
+        $child = app(CreateChildAccountAction::class)->execute($parent, $family, [
+            'display_name' => 'Dina',
+            'login_username' => 'dina_bulk',
+            'pin' => '4829',
+            'avatar_key' => 'penjelajah_1',
+        ]);
+
+        app(GrantManualAllowanceAction::class)->execute($parent, $child, 200000, 'Modal Bulk', (string) Str::uuid());
+        app(TransferWalletToSavingsAction::class)->execute($child->user, $child, 100000, (string) Str::uuid());
+        $deposit = app(OpenDepositAction::class)->execute($child->user, $child, 30, 50000, (string) Str::uuid());
+
+        $savings = app(ProvisionPlayerSavingsAction::class)->execute($child);
+        $savings->update(['last_accrued_at' => now()->subDays(5)]);
+
+        $savingsProduct = FinancialProduct::query()->where('code', 'savings_default')->firstOrFail();
+        $depositProduct = FinancialProduct::query()->where('code', 'deposit_30d')->firstOrFail();
+        $xpRule = XpRule::query()->where('code', 'lesson_completed')->firstOrFail();
+        $level = LevelThreshold::query()->where('level', 2)->firstOrFail();
+
+        // Buat produk keluarga untuk memastikan endpoint bulk mengabaikannya.
+        $familyProduct = FinancialProduct::query()->create([
+            'family_id' => $family->id,
+            'code' => 'family_custom_bulk',
+            'name' => 'Khusus Keluarga',
+            'product_type' => 'deposit',
+            'annual_interest_rate' => '0.040000',
+            'tenor_days' => 20,
+            'min_amount' => 10000,
+            'max_amount' => null,
+            'is_active' => true,
+        ]);
+
+        // Orang tua dilarang mengakses bulk update admin.
+        $this->actingAs($parent)->patch(route('admin.economy.bulk-update'), [
+            'products' => [],
+            'xp_rules' => [],
+            'levels' => [],
+        ])->assertForbidden();
+
+        // Validasi max_amount < min_amount wajib gagal.
+        $this->actingAs($admin)->patch(route('admin.economy.bulk-update'), [
+            'products' => [
+                [
+                    'id' => $savingsProduct->id,
+                    'rate_percent' => 6.5,
+                    'min_amount' => 50000,
+                    'max_amount' => 10000,
+                    'is_active' => true,
+                ],
+            ],
+            'xp_rules' => [
+                ['id' => $xpRule->id, 'xp_amount' => 25, 'is_active' => true],
+            ],
+            'levels' => [
+                ['id' => $level->id, 'min_xp' => 150, 'title' => 'Penabung Andal'],
+            ],
+        ])->assertSessionHasErrors('products.0.max_amount');
+
+        // Bulk update valid termasuk max_amount kosong ('') berhasil atomik.
+        $this->actingAs($admin)->patch(route('admin.economy.bulk-update'), [
+            'products' => [
+                [
+                    'id' => $savingsProduct->id,
+                    'rate_percent' => 6.5,
+                    'min_amount' => 2000,
+                    'max_amount' => '',
+                    'is_active' => true,
+                ],
+                [
+                    'id' => $depositProduct->id,
+                    'rate_percent' => 8.5,
+                    'min_amount' => 30000,
+                    'max_amount' => 500000,
+                    'is_active' => true,
+                ],
+                [
+                    'id' => $familyProduct->id,
+                    'rate_percent' => 45,
+                    'min_amount' => 1,
+                    'max_amount' => '',
+                    'is_active' => false,
+                ],
+            ],
+            'xp_rules' => [
+                ['id' => $xpRule->id, 'xp_amount' => 25, 'is_active' => false],
+            ],
+            'levels' => [
+                ['id' => $level->id, 'min_xp' => 150, 'title' => 'Penabung Andal'],
+            ],
+        ])->assertRedirect();
+
+        $this->assertSame('0.065000', (string) $savingsProduct->fresh()->annual_interest_rate);
+        $this->assertNull($savingsProduct->fresh()->max_amount);
+        $this->assertSame('0.065000', (string) $savings->fresh()->interest_rate);
+        $this->assertTrue(InterestAccrual::query()->where('savings_account_id', $savings->id)->exists());
+
+        $this->assertSame('0.085000', (string) $depositProduct->fresh()->annual_interest_rate);
+        $this->assertSame(500000, (int) $depositProduct->fresh()->max_amount);
+        $this->assertSame('0.050000', (string) $deposit->fresh()->annual_interest_rate);
+
+        // Produk khusus keluarga tidak boleh diubah oleh bulk update global.
+        $this->assertSame('0.040000', (string) $familyProduct->fresh()->annual_interest_rate);
+        $this->assertTrue((bool) $familyProduct->fresh()->is_active);
+
+        $this->assertSame(25, (int) $xpRule->fresh()->xp_amount);
+        $this->assertFalse((bool) $xpRule->fresh()->is_active);
+
+        $this->assertSame(150, (int) $level->fresh()->min_xp);
+        $this->assertSame('Penabung Andal', $level->fresh()->title);
+
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'admin.economy_bulk_updated',
+            'actor_user_id' => $admin->id,
+        ]);
     }
 }

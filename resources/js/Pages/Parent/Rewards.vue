@@ -42,7 +42,6 @@ const targetTypeLabel = (type) => {
     <ParentLayout>
         <div class="border-b border-[var(--color-line)] pb-5">
             <h1 class="text-2xl font-extrabold tracking-tight">Hadiah Kesepakatan Keluarga</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">Buat target apresiasi non-uang nyata bersama anak untuk memotivasi kebiasaan menabung dan belajar.</p>
         </div>
 
         <div v-if="players.length === 0" class="mt-6 rounded-2xl border border-dashed border-[var(--color-line)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-ink-muted)]">

@@ -16,11 +16,8 @@ defineProps({
 <template>
     <Head title="Panel Platform Admin" />
     <AdminLayout>
-        <div class="border-b border-[var(--color-line)] pb-5">
+        <div class="border-b border-[var(--color-line)] pb-4">
             <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Ringkasan Platform</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
-                Fondasi audit dan pemantauan sistem FinQuest Kids. Modul manajemen konten dan ekonomi diaktifkan pada Fase 7.
-            </p>
         </div>
 
         <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Statistik platform">

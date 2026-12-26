@@ -103,7 +103,7 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                     </p>
                 </div>
                 <div class="fq-card fq-pop rounded-2xl bg-[var(--color-accent-soft)] p-5" style="--d: 180ms">
-                    <p class="text-xs font-semibold text-[var(--color-accent)]">Total Bunga Diperoleh</p>
+                    <p class="text-xs font-semibold text-[var(--color-accent)]">Total Bunga ({{ savings.interest_rate_percent }}% p.a.)</p>
                     <p class="mt-1 text-2xl font-extrabold text-[var(--color-ink)] tabular-nums">{{ savings.total_interest_label }}</p>
                     <p class="mt-1 text-[11px] text-[var(--color-ink-muted)] tabular-nums">Akrual terakhir: {{ savings.last_accrued_label }}</p>
                 </div>

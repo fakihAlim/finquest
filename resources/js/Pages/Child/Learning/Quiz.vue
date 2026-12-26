@@ -44,7 +44,6 @@ const submit = () => {
 
         <section class="fq-enter mx-auto max-w-3xl rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 shadow-sm sm:p-8">
             <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">{{ quiz.title }}</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">{{ quiz.description }}</p>
             <p class="mt-2 text-xs font-semibold text-[var(--color-parent)] tabular-nums">
                 Syarat lulus: {{ quiz.pass_score }} · Percobaan {{ quiz.attempts_count }}{{ quiz.max_attempts ? `/${quiz.max_attempts}` : '' }}
             </p>

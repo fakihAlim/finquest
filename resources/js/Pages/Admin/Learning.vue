@@ -55,9 +55,16 @@ const toggleLesson = (id) => toggleForm.patch(route('admin.learning.lessons.togg
 <template>
     <Head title="Admin: Konten Pembelajaran" />
     <AdminLayout>
-        <div class="border-b border-[var(--color-line)] pb-5">
-            <h1 class="text-2xl font-extrabold tracking-tight">Konten Pembelajaran & Kuis</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">Tambah kategori, modul, pelajaran, kuis, dan pertanyaan pilihan ganda.</p>
+        <div class="flex flex-col gap-3 border-b border-[var(--color-line)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-extrabold tracking-tight">Konten Pembelajaran & Kuis</h1>
+            </div>
+            <Link
+                :href="route('admin.ai.index')"
+                class="fq-btn inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[var(--color-brand)] px-4 text-xs font-bold text-white"
+            >
+                Buat Konten dengan AI →
+            </Link>
         </div>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-2">

@@ -116,9 +116,6 @@ onUnmounted(() => {
 
         <section class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8">
             <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Laporan Keuangan Virtual</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
-                Ringkasan pembagian aset dan bunga yang kamu peroleh selama simulasi (VRp).
-            </p>
 
             <div class="mt-6 grid gap-4 sm:grid-cols-3">
                 <div class="rounded-xl bg-[var(--color-brand-soft)] p-4">

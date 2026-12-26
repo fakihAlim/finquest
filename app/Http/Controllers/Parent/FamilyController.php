@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Parent;
 
 use App\Domain\Family\Actions\CreateFamilyAction;
+use App\Domain\Family\Actions\JoinFamilyByCodeAction;
 use App\Domain\Family\Actions\UpdateFamilyAction;
+use App\Domain\Family\Models\FamilyMember;
 use App\Domain\Family\Support\FamilyContext;
+use App\Domain\Player\Models\PlayerProfile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Family\StoreFamilyRequest;
 use App\Http\Requests\Family\UpdateFamilyRequest;
+use App\Support\TimeHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -45,6 +49,25 @@ class FamilyController extends Controller
             ->with('success', "Family World \"{$family->name}\" berhasil dibuat. Kode Keluarga: {$family->family_code}");
     }
 
+    public function join(Request $request, JoinFamilyByCodeAction $action): RedirectResponse
+    {
+        $validated = $request->validate([
+            'family_code' => ['required', 'string', 'min:4', 'max:12'],
+        ], [
+            'family_code.required' => 'Kode keluarga wajib diisi.',
+        ]);
+
+        $family = $action->execute(
+            parent: $request->user(),
+            rawCode: (string) $validated['family_code'],
+            ipAddress: $request->ip(),
+        );
+
+        return redirect()
+            ->route('parent.dashboard')
+            ->with('success', "Berhasil bergabung ke keluarga \"{$family->name}\"! Anda kini dapat memantau perkembangan anak.");
+    }
+
     public function edit(Request $request): Response|RedirectResponse
     {
         $family = $this->familyContext->activeFamily($request->user());
@@ -53,6 +76,25 @@ class FamilyController extends Controller
         }
 
         Gate::authorize('view', $family);
+
+        $guardians = FamilyMember::query()
+            ->with('user')
+            ->where('family_id', $family->id)
+            ->where('role', 'parent')
+            ->where('status', 'active')
+            ->orderBy('joined_at')
+            ->get()
+            ->map(fn (FamilyMember $m) => [
+                'id' => $m->id,
+                'name' => $m->user?->name ?? 'Orang Tua',
+                'email' => $m->user?->email ?? '-',
+                'joined_at_label' => TimeHelper::formatOperational($m->joined_at, 'd M Y', $family->timezone),
+                'is_me' => $m->user_id === $request->user()->id,
+            ]);
+
+        $hasChildren = PlayerProfile::query()
+            ->where('family_id', $family->id)
+            ->exists();
 
         return Inertia::render('Parent/FamilySettings', [
             'family' => [
@@ -63,6 +105,8 @@ class FamilyController extends Controller
                 'timezone' => $family->timezone,
             ],
             'timezones' => ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'],
+            'guardians' => $guardians,
+            'canSwitchFamily' => ! $hasChildren,
         ]);
     }
 

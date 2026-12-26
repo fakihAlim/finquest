@@ -62,7 +62,7 @@ const copyChildLoginInfo = (player) => {
                 <div>
                     <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)] sm:text-3xl">{{ family.name }}</h1>
                     <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--color-ink-muted)]">
-                        <span>Zona waktu {{ family.timezone }} · Kode Login Anak:</span>
+                        <span>Kode Keluarga:</span>
                         <strong class="rounded bg-[var(--color-accent-soft)] px-2 py-0.5 font-bold tracking-wider text-[var(--color-accent)] tabular-nums">
                             {{ family.family_code }}
                         </strong>

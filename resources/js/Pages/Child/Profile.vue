@@ -32,7 +32,7 @@ const submit = () => {
                 <AvatarBadge :name="form.display_name || player.display_name" :avatar-key="form.avatar_key" :avatars="avatars" size="lg" />
                 <div>
                     <h1 class="text-2xl font-bold text-[var(--color-ink)]">Profil & Avatar</h1>
-                    <p class="text-sm text-[var(--color-ink-muted)]">Username login: <strong>{{ player.login_username }}</strong></p>
+                    <p class="text-sm text-[var(--color-ink-muted)]">@{{ player.login_username }}</p>
                 </div>
             </div>
 

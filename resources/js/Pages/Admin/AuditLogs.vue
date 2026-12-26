@@ -23,9 +23,8 @@ const filterLogs = () => {
 <template>
     <Head title="Admin: Audit Log" />
     <AdminLayout>
-        <div class="border-b border-[var(--color-line)] pb-5">
+        <div class="border-b border-[var(--color-line)] pb-4">
             <h1 class="text-2xl font-extrabold tracking-tight">Audit Logs (Append-Only)</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">Catatan permanen seluruh aktivitas keuangan, autentikasi, dan administrasi sistem.</p>
         </div>
 
         <form class="mt-5 flex flex-wrap gap-2" @submit.prevent="filterLogs">

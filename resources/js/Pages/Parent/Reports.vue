@@ -44,7 +44,6 @@ onUnmounted(() => chartInstance?.destroy());
     <ParentLayout>
         <div class="border-b border-[var(--color-line)] pb-5">
             <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Laporan Perkembangan {{ family.name }}</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">Ringkasan aset virtual (VRp), pembelajaran, misi, dan pencapaian seluruh anak.</p>
         </div>
 
         <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

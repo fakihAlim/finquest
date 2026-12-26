@@ -41,9 +41,6 @@ const submit = () => {
     <ParentLayout>
         <div class="border-b border-[var(--color-line)] pb-5">
             <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Akun Anak</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
-                Akun yang dibuat di sini otomatis terhubung ke <strong>{{ family.name }}</strong>. Anak cukup masuk dengan <strong>username</strong> dan <strong>PIN</strong>.
-            </p>
         </div>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-12">

@@ -45,6 +45,9 @@ const filteredBadges = computed(() => {
                     <p class="mt-1 text-2xl font-extrabold">
                         <AnimatedNumber :value="totalXp" suffix=" XP" />
                     </p>
+                    <Link :href="route('play.vouchers.index')" class="mt-1 inline-block text-xs font-bold text-[var(--color-brand)] hover:underline">
+                        Tukar ke Voucher VRp →
+                    </Link>
                 </div>
                 <div class="fq-card fq-pop rounded-2xl bg-[var(--color-parent-soft)] p-4" style="--d: 180ms">
                     <p class="text-xs font-semibold text-[var(--color-parent)]">Pangkat Saat Ini</p>

@@ -15,6 +15,7 @@ const typeLabel = (type) => {
     const map = {
         allowance_manual: 'Uang saku dari orang tua',
         allowance_scheduled: 'Uang saku terjadwal',
+        xp_voucher_redeem: 'Tukar voucher XP',
         reversal: 'Koreksi (reversal)',
     };
     return map[type] || type;

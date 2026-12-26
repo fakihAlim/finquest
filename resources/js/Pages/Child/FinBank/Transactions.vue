@@ -28,9 +28,6 @@ const typeLabel = (type) => {
 
         <section class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
             <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Seluruh Transaksi FinBank</h1>
-            <p class="mt-1 text-xs text-[var(--color-ink-muted)]">
-                Semua transaksi tercatat permanen pada ledger dan tidak dapat dihapus.
-            </p>
 
             <div v-if="transactions.data.length === 0" class="mt-5 rounded-xl border border-dashed border-[var(--color-line)] bg-[var(--color-paper)] p-6 text-center text-sm text-[var(--color-ink-muted)]">
                 Belum ada transaksi FinBank tercatat.

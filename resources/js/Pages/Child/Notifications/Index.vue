@@ -24,7 +24,6 @@ const markAllRead = () => {
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)] pb-4">
                 <div>
                     <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Notifikasi</h1>
-                    <p class="mt-0.5 text-sm text-[var(--color-ink-muted)]">Info uang saku masuk, deposito jatuh tempo, misi selesai, dan badge baru.</p>
                 </div>
                 <button
                     v-if="notifications.data.some((n) => !n.is_read)"

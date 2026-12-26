@@ -19,7 +19,6 @@ const markAllRead = () => readForm.post(route('parent.notifications.read-all'), 
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)] pb-4">
                 <div>
                     <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Notifikasi Keluarga</h1>
-                    <p class="mt-0.5 text-sm text-[var(--color-ink-muted)]">Kabar saat anak lulus kuis, menuntaskan modul, atau deposito jatuh tempo.</p>
                 </div>
                 <button
                     v-if="notifications.data.some((n) => !n.is_read)"

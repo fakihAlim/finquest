@@ -245,4 +245,110 @@ class EconomyAdminController extends Controller
 
         return back()->with('success', "Ambang Level {$threshold->level} diperbarui.");
     }
+
+    public function bulkUpdate(Request $request, AccrueSavingsInterestAction $accrueSavings): RedirectResponse
+    {
+        $validated = $request->validate([
+            'products' => ['required', 'array'],
+            'products.*.id' => ['required', 'integer', 'exists:financial_products,id'],
+            'products.*.rate_percent' => ['required', 'numeric', 'min:0', 'max:50'],
+            'products.*.min_amount' => ['required', 'integer', 'min:1', 'max:10000000'],
+            'products.*.max_amount' => ['nullable', 'integer', 'gte:products.*.min_amount', 'max:100000000'],
+            'products.*.is_active' => ['required', 'boolean'],
+            'xp_rules' => ['required', 'array'],
+            'xp_rules.*.id' => ['required', 'integer', 'exists:xp_rules,id'],
+            'xp_rules.*.xp_amount' => ['required', 'integer', 'min:0', 'max:2000'],
+            'xp_rules.*.is_active' => ['required', 'boolean'],
+            'levels' => ['required', 'array'],
+            'levels.*.id' => ['required', 'integer', 'exists:level_thresholds,id'],
+            'levels.*.min_xp' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'levels.*.title' => ['required', 'string', 'max:80'],
+        ], [
+            'products.*.max_amount.gte' => 'Nominal maksimal harus lebih besar atau sama dengan minimal.',
+        ]);
+
+        $now = TimeHelper::nowUtc();
+        $syncedSavingsCount = 0;
+
+        DB::transaction(function () use ($request, $validated, $now, $accrueSavings, &$syncedSavingsCount): void {
+            foreach ($validated['products'] as $row) {
+                $product = FinancialProduct::query()->whereNull('family_id')->find($row['id']);
+                if ($product === null) {
+                    continue;
+                }
+
+                $beforeRate = (string) $product->annual_interest_rate;
+                $decimalRate = bcdiv((string) $row['rate_percent'], '100', 6);
+                $maxAmount = isset($row['max_amount']) && $row['max_amount'] !== '' ? (int) $row['max_amount'] : null;
+
+                $product->update([
+                    'annual_interest_rate' => $decimalRate,
+                    'min_amount' => (int) $row['min_amount'],
+                    'max_amount' => $maxAmount,
+                    'is_active' => (bool) $row['is_active'],
+                ]);
+
+                if (bccomp($beforeRate, $decimalRate, 6) !== 0) {
+                    InterestRateRule::query()
+                        ->where('financial_product_id', $product->id)
+                        ->whereNull('effective_until')
+                        ->update(['effective_until' => $now]);
+
+                    InterestRateRule::query()->create([
+                        'financial_product_id' => $product->id,
+                        'annual_interest_rate' => $decimalRate,
+                        'effective_from' => $now,
+                        'effective_until' => null,
+                        'created_by' => $request->user()->id,
+                    ]);
+
+                    if ($product->code === 'savings_default') {
+                        SavingsAccount::query()
+                            ->where('status', 'active')
+                            ->chunkById(100, function ($accounts) use ($accrueSavings, $now, $decimalRate, &$syncedSavingsCount): void {
+                                foreach ($accounts as $savings) {
+                                    $accrueSavings->execute($savings, $now);
+                                    $savings->update(['interest_rate' => $decimalRate]);
+                                    $syncedSavingsCount++;
+                                }
+                            });
+                    }
+                }
+            }
+
+            foreach ($validated['xp_rules'] as $row) {
+                XpRule::query()->where('id', $row['id'])->update([
+                    'xp_amount' => (int) $row['xp_amount'],
+                    'is_active' => (bool) $row['is_active'],
+                ]);
+            }
+
+            foreach ($validated['levels'] as $row) {
+                LevelThreshold::query()->where('id', $row['id'])->update([
+                    'min_xp' => (int) $row['min_xp'],
+                    'title' => trim((string) $row['title']),
+                ]);
+            }
+
+            $this->auditLogger->log(
+                action: 'admin.economy_bulk_updated',
+                actor: $request->user(),
+                familyId: null,
+                subject: null,
+                metadata: [
+                    'products_count' => count($validated['products']),
+                    'xp_rules_count' => count($validated['xp_rules']),
+                    'levels_count' => count($validated['levels']),
+                    'synced_savings_accounts' => $syncedSavingsCount,
+                ],
+                ipAddress: $request->ip(),
+            );
+        });
+
+        $msg = $syncedSavingsCount > 0
+            ? "Semua pengaturan berhasil disimpan ({$syncedSavingsCount} rekening tabungan aktif disinkronkan ke tarif baru; deposito berjalan tetap terkunci)."
+            : 'Semua pengaturan ekonomi, bunga, aturan XP, dan level berhasil disimpan.';
+
+        return back()->with('success', $msg);
+    }
 }

@@ -29,6 +29,7 @@ const navItems = [
 ];
 
 const accountItems = [
+    { label: 'Tukar XP ke Voucher', routeName: 'play.vouchers.index' },
     { label: 'Pencapaian (Badge)', routeName: 'play.achievements.index' },
     { label: 'Peringkat Keluarga', routeName: 'play.leaderboard.index' },
     { label: 'Profil & Avatar', routeName: 'play.profile.edit' },

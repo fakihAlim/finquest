@@ -14,6 +14,7 @@ const navItems = [
     { label: 'Konten', routeName: 'admin.learning.index' },
     { label: 'Misi & Badge', routeName: 'admin.gamification.index' },
     { label: 'Ekonomi & XP', routeName: 'admin.economy.index' },
+    { label: 'AI Konten', routeName: 'admin.ai.index' },
     { label: 'Audit Log', routeName: 'admin.audit-logs.index' },
 ];
 

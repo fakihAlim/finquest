@@ -17,9 +17,8 @@ const toggleStatus = (family) => {
 <template>
     <Head title="Admin: Keluarga" />
     <AdminLayout>
-        <div class="border-b border-[var(--color-line)] pb-5">
+        <div class="border-b border-[var(--color-line)] pb-4">
             <h1 class="text-2xl font-extrabold tracking-tight">Manajemen Keluarga</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">Pantau seluruh Family World dan aktif/nonaktifkan akses keluarga bila diperlukan.</p>
         </div>
 
         <section class="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">

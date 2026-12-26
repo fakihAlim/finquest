@@ -60,9 +60,6 @@ const saveCustom = (id) => {
         <div class="grid gap-6 lg:grid-cols-12">
             <section class="rounded-3xl border border-[var(--color-line)] bg-white/95 p-6 shadow-sm sm:p-7 lg:col-span-5">
                 <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Pengaturan Ekonomi</h1>
-                <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
-                    Batas uang saku dan izin deposito khusus untuk <strong>{{ family.name }}</strong>.
-                </p>
 
                 <form class="mt-6 space-y-5" @submit.prevent="submit" novalidate>
                     <div>

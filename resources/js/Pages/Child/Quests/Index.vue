@@ -52,6 +52,9 @@ const sections = [
                     <p class="text-xl font-extrabold text-[var(--color-ink)]">
                         <AnimatedNumber :value="totalXp" suffix=" XP" />
                     </p>
+                    <Link :href="route('play.vouchers.index')" class="mt-1 inline-block text-[11px] font-bold text-[var(--color-brand)] hover:underline">
+                        Tukar XP →
+                    </Link>
                 </div>
             </template>
 

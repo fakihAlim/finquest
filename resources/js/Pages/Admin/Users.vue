@@ -27,7 +27,6 @@ const changeStatus = (userId, status) => {
         <div class="flex flex-col gap-4 border-b border-[var(--color-line)] pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <h1 class="text-2xl font-extrabold tracking-tight">Manajemen Pengguna</h1>
-                <p class="mt-1 text-sm text-[var(--color-ink-muted)]">Kelola status akun orang tua, anak, dan admin. Seluruh perubahan dicatat di audit log.</p>
             </div>
             <form class="flex gap-2" @submit.prevent="search">
                 <input

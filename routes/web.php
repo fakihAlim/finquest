@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Family\Support\FamilyContext;
+use App\Http\Controllers\Admin\AiAdminController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EconomyAdminController;
 use App\Http\Controllers\Admin\GamificationAdminController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Child\SavingsController;
 use App\Http\Controllers\Child\TransactionController;
 use App\Http\Controllers\Child\WalletController;
 use App\Http\Controllers\Child\WorldMapController;
+use App\Http\Controllers\Child\XpVoucherController;
 use App\Http\Controllers\Parent\AllowanceController;
 use App\Http\Controllers\Parent\DashboardController as ParentDashboardController;
 use App\Http\Controllers\Parent\FamilyController;
@@ -75,6 +77,7 @@ Route::middleware('auth')->group(function (): void {
 Route::middleware(['auth', 'role:parent'])->prefix('parent')->name('parent.')->group(function (): void {
     Route::get('/onboarding/family', [FamilyController::class, 'onboarding'])->name('onboarding.family');
     Route::post('/families', [FamilyController::class, 'store'])->name('families.store');
+    Route::post('/families/join', [FamilyController::class, 'join'])->middleware('throttle:login')->name('families.join');
 
     Route::get('/dashboard', ParentDashboardController::class)->name('dashboard');
     Route::get('/family', [FamilyController::class, 'edit'])->name('family.edit');
@@ -140,6 +143,8 @@ Route::middleware(['auth', 'role:child'])->prefix('play')->name('play.')->group(
     Route::post('/quests/{playerQuest}/claim', [GamificationController::class, 'claimQuest'])->name('quests.claim');
     Route::get('/achievements', [GamificationController::class, 'achievements'])->name('achievements.index');
     Route::get('/leaderboard', [GamificationController::class, 'leaderboard'])->name('leaderboard.index');
+    Route::get('/vouchers', [XpVoucherController::class, 'index'])->name('vouchers.index');
+    Route::post('/vouchers/redeem', [XpVoucherController::class, 'redeem'])->name('vouchers.redeem');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
@@ -161,14 +166,24 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/gamification', [GamificationAdminController::class, 'index'])->name('gamification.index');
     Route::post('/gamification/quests', [GamificationAdminController::class, 'storeQuest'])->name('gamification.quests.store');
+    Route::patch('/gamification/quests/{quest}', [GamificationAdminController::class, 'updateQuest'])->name('gamification.quests.update');
     Route::patch('/gamification/quests/{quest}/toggle', [GamificationAdminController::class, 'toggleQuest'])->name('gamification.quests.toggle');
+    Route::delete('/gamification/quests/{quest}', [GamificationAdminController::class, 'destroyQuest'])->name('gamification.quests.destroy');
     Route::post('/gamification/achievements', [GamificationAdminController::class, 'storeAchievement'])->name('gamification.achievements.store');
+    Route::patch('/gamification/achievements/{achievement}', [GamificationAdminController::class, 'updateAchievement'])->name('gamification.achievements.update');
     Route::patch('/gamification/achievements/{achievement}/toggle', [GamificationAdminController::class, 'toggleAchievement'])->name('gamification.achievements.toggle');
+    Route::delete('/gamification/achievements/{achievement}', [GamificationAdminController::class, 'destroyAchievement'])->name('gamification.achievements.destroy');
     Route::post('/gamification/players/{player}/adjust-xp', [GamificationAdminController::class, 'adjustXp'])->name('gamification.players.adjust-xp');
 
     Route::get('/economy', [EconomyAdminController::class, 'index'])->name('economy.index');
+    Route::patch('/economy/bulk', [EconomyAdminController::class, 'bulkUpdate'])->name('economy.bulk-update');
     Route::post('/economy/products', [EconomyAdminController::class, 'storeProduct'])->name('economy.products.store');
     Route::patch('/economy/products/{product}', [EconomyAdminController::class, 'updateProduct'])->name('economy.products.update');
     Route::patch('/economy/xp-rules/{rule}', [EconomyAdminController::class, 'updateXpRule'])->name('economy.xp-rules.update');
     Route::patch('/economy/levels/{threshold}', [EconomyAdminController::class, 'updateLevel'])->name('economy.levels.update');
+
+    Route::get('/ai', [AiAdminController::class, 'index'])->name('ai.index');
+    Route::patch('/ai/settings', [AiAdminController::class, 'updateSettings'])->name('ai.settings.update');
+    Route::post('/ai/test', [AiAdminController::class, 'testConnection'])->name('ai.test');
+    Route::post('/ai/generate', [AiAdminController::class, 'generate'])->name('ai.generate');
 });

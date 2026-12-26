@@ -173,9 +173,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
     <ParentLayout>
         <div class="border-b border-[var(--color-line)] pb-5">
             <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Uang Saku Virtual (VRp)</h1>
-            <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
-                Seluruh pemberian uang saku dicatat lewat double-entry ledger sebagai simulasi edukasi (tanpa uang nyata). Zona waktu: {{ family.timezone }}.
-            </p>
         </div>
 
         <div v-if="players.length === 0" class="mt-6 rounded-2xl border border-dashed border-[var(--color-line)] bg-[var(--color-surface)] p-8 text-center">

@@ -41,28 +41,16 @@ const resolvedImage = computed(() => assetUrl(props.image));
                 </div>
 
                 <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <Link
-                            :href="route(backRoute)"
-                            class="inline-flex items-center gap-1 rounded-full border border-[var(--color-line)] bg-[var(--color-paper)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-ink-muted)] transition-colors hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
-                        >
-                            ← {{ backLabel }}
-                        </Link>
-                        <span
-                            v-if="eyebrow"
-                            class="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-                            :style="{ backgroundColor: softBg, color: accent }"
-                        >
-                            {{ eyebrow }}
-                        </span>
-                    </div>
+                    <Link
+                        :href="route(backRoute)"
+                        class="inline-flex items-center gap-1 rounded-full border border-[var(--color-line)] bg-[var(--color-paper)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-ink-muted)] transition-colors hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
+                    >
+                        ← {{ backLabel }}
+                    </Link>
 
                     <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-[var(--color-ink)] sm:text-3xl">
                         {{ title }}
                     </h1>
-                    <p v-if="subtitle" class="mt-1 max-w-xl text-sm text-[var(--color-ink-muted)]">
-                        {{ subtitle }}
-                    </p>
                 </div>
             </div>
 
