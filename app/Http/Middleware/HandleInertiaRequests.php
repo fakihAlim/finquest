@@ -17,6 +17,19 @@ class HandleInertiaRequests extends Middleware
 
     public function version(Request $request): ?string
     {
+        $manifest = public_path('build/manifest.json');
+
+        if (is_file($manifest)) {
+            $manifestHash = hash_file('xxh128', $manifest);
+            $assetUrl = (string) config('app.asset_url', '');
+
+            if ($manifestHash !== false) {
+                return $assetUrl !== ''
+                    ? hash('xxh128', $assetUrl.'|'.$manifestHash)
+                    : $manifestHash;
+            }
+        }
+
         return parent::version($request);
     }
 

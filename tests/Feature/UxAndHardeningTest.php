@@ -135,4 +135,32 @@ class UxAndHardeningTest extends TestCase
         $this->actingAs($playerA->user)->get('/play/home')->assertOk();
         $this->actingAs($playerA->user)->get('/play/finbank/savings')->assertOk();
     }
+
+    public function test_inertia_version_includes_manifest_hash_even_when_asset_url_is_set(): void
+    {
+        $assetUrl = 'https://yodi.my.id/money';
+        config(['app.asset_url' => $assetUrl]);
+
+        $manifest = public_path('build/manifest.json');
+        $this->assertFileExists($manifest);
+
+        $staleAssetOnlyVersion = hash('xxh128', $assetUrl);
+        $expectedVersion = hash('xxh128', $assetUrl.'|'.hash_file('xxh128', $manifest));
+
+        $staleResponse = $this->withHeaders([
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => $staleAssetOnlyVersion,
+        ])->get('/child/login');
+
+        $staleResponse->assertStatus(409);
+        $staleResponse->assertHeader('X-Inertia-Location');
+
+        $freshResponse = $this->withHeaders([
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => $expectedVersion,
+        ])->get('/child/login');
+
+        $freshResponse->assertOk();
+        $freshResponse->assertJsonPath('version', $expectedVersion);
+    }
 }

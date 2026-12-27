@@ -8,6 +8,23 @@ import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
 const appName = import.meta.env.VITE_APP_NAME || 'FinQuest';
 
+// Bila browser masih membuka tab lama saat deploy baru mengganti hash chunk Vite, muat ulang sekali secara otomatis.
+if (typeof window !== 'undefined') {
+    window.addEventListener('vite:preloadError', (event) => {
+        event.preventDefault();
+        try {
+            const key = 'fq_chunk_reload_at';
+            const last = Number(sessionStorage.getItem(key) || 0);
+            if (Date.now() - last > 15000) {
+                sessionStorage.setItem(key, String(Date.now()));
+                window.location.reload();
+            }
+        } catch {
+            window.location.reload();
+        }
+    });
+}
+
 createInertiaApp({
     title: (title) => (title ? `${title} | ${appName}` : appName),
     resolve: (name) =>
