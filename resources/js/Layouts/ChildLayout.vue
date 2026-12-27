@@ -30,9 +30,18 @@ const navItems = [
 
 const accountItems = [
     { label: 'Tukar XP ke Voucher', routeName: 'play.vouchers.index' },
+    { label: 'Toko Avatar & Tema', routeName: 'play.shop.index' },
     { label: 'Pencapaian (Badge)', routeName: 'play.achievements.index' },
     { label: 'Peringkat Keluarga', routeName: 'play.leaderboard.index' },
     { label: 'Profil & Avatar', routeName: 'play.profile.edit' },
+];
+
+const bottomTabs = [
+    { label: 'Peta', routeName: 'play.world', match: 'play.world', icon: 'map' },
+    { label: 'Bank', routeName: 'play.finbank.overview', match: 'play.finbank.*', icon: 'bank' },
+    { label: 'Belajar', routeName: 'play.learning.index', match: 'play.learning.*', icon: 'book' },
+    { label: 'Misi', routeName: 'play.quests.index', match: 'play.quests.*', icon: 'quest' },
+    { label: 'Saya', routeName: 'play.home', match: 'play.home', icon: 'home' },
 ];
 
 const logout = () => {
@@ -242,7 +251,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
             <slot />
         </main>
 
-        <main v-else class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <main v-else class="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6 md:pb-8">
             <FlashBanner />
             <Transition name="fq-page" mode="out-in" appear>
                 <div :key="page.component">
@@ -250,5 +259,30 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                 </div>
             </Transition>
         </main>
+
+        <!-- Bottom tab bar untuk mobile / PWA -->
+        <nav
+            aria-label="Navigasi bawah pemain"
+            class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-line)] bg-[var(--color-surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        >
+            <div class="mx-auto grid max-w-lg grid-cols-5">
+                <Link
+                    v-for="tab in bottomTabs"
+                    :key="tab.routeName"
+                    :href="route(tab.routeName)"
+                    class="flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors"
+                    :class="route().current(tab.match) ? 'text-[var(--color-brand)]' : 'text-[var(--color-ink-muted)]'"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path v-if="tab.icon === 'map'" d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" />
+                        <path v-else-if="tab.icon === 'bank'" d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 18h18" />
+                        <path v-else-if="tab.icon === 'book'" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        <path v-else-if="tab.icon === 'quest'" d="M12 2l2.6 6.2L21 9l-4.8 4.4L17.6 20 12 16.6 6.4 20l1.4-6.6L3 9l6.4-.8z" />
+                        <path v-else d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+                    </svg>
+                    <span>{{ tab.label }}</span>
+                </Link>
+            </div>
+        </nav>
     </div>
 </template>

@@ -10,6 +10,10 @@ const props = defineProps({
         type: String,
         default: 'penjelajah_1',
     },
+    frameKey: {
+        type: String,
+        default: null,
+    },
     avatars: {
         type: Array,
         default: () => [],
@@ -19,6 +23,15 @@ const props = defineProps({
         default: 'md',
     },
 });
+
+const frameMap = {
+    frame_emerald: 'ring-4 ring-emerald-400 shadow-md shadow-emerald-200/80',
+    frame_gold: 'ring-4 ring-amber-400 shadow-md shadow-amber-200/80',
+    frame_sky: 'ring-4 ring-sky-400 shadow-md shadow-sky-200/80',
+    frame_nebula: 'ring-4 ring-violet-400 shadow-md shadow-violet-200/80',
+};
+
+const frameClass = computed(() => (props.frameKey ? frameMap[props.frameKey] || '' : ''));
 
 const colorMap = {
     penjelajah_1: '#0F766E',
@@ -51,7 +64,7 @@ const sizeClass = computed(() => {
 <template>
     <div
         class="inline-flex shrink-0 items-center justify-center rounded-xl font-bold text-white"
-        :class="sizeClass"
+        :class="[sizeClass, frameClass]"
         :style="{ backgroundColor: bgColor }"
         aria-hidden="true"
     >

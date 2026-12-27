@@ -48,14 +48,20 @@ class LearningController extends Controller
 
         $categories = LearningCategory::query()
             ->where('is_published', true)
+            ->visibleToFamily($player->family_id)
             ->with([
-                'modules' => fn ($q) => $q->where('is_published', true)->with([
-                    'lessons' => fn ($lq) => $lq->where('is_published', true)->orderBy('sort_order'),
-                    'quizzes' => fn ($qq) => $qq->where('is_published', true),
-                ]),
+                'modules' => fn ($q) => $q
+                    ->where('is_published', true)
+                    ->visibleToFamily($player->family_id)
+                    ->with([
+                        'lessons' => fn ($lq) => $lq->where('is_published', true)->orderBy('sort_order'),
+                        'quizzes' => fn ($qq) => $qq->where('is_published', true),
+                    ]),
             ])
             ->orderBy('sort_order')
             ->get()
+            ->filter(fn (LearningCategory $cat) => $cat->modules->isNotEmpty())
+            ->values()
             ->map(function (LearningCategory $cat) use ($completedLessonIds, $passedQuizIds): array {
                 return [
                     'id' => $cat->id,
@@ -77,6 +83,7 @@ class LearningController extends Controller
                             'progress_percent' => $totalLessons > 0 ? (int) round(($doneLessons / $totalLessons) * 100) : 0,
                             'has_quiz' => $quiz !== null,
                             'quiz_passed' => $quiz !== null && in_array($quiz->id, $passedQuizIds, true),
+                            'is_family_private' => $mod->family_id !== null && $mod->public_status !== 'approved',
                         ];
                     })->values()->all(),
                 ];
@@ -98,7 +105,10 @@ class LearningController extends Controller
             'quizzes' => fn ($q) => $q->where('is_published', true)->withCount('questions'),
         ]);
 
-        abort_unless($module->is_published && $module->category->is_published, 404);
+        abort_unless(
+            $module->category->is_published && $module->isVisibleToFamily($player->family_id),
+            404,
+        );
 
         $completedIds = LearningProgress::query()
             ->where('player_id', $player->id)
@@ -164,7 +174,9 @@ class LearningController extends Controller
 
         $lesson->loadMissing('module.category');
         abort_unless(
-            $lesson->is_published && $lesson->module->is_published && $lesson->module->category->is_published,
+            $lesson->is_published
+                && $lesson->module->category->is_published
+                && $lesson->module->isVisibleToFamily($player->family_id),
             404,
         );
 
@@ -241,7 +253,9 @@ class LearningController extends Controller
 
         $quiz->loadMissing(['module.category', 'questions']);
         abort_unless(
-            $quiz->is_published && $quiz->module->is_published && $quiz->module->category->is_published,
+            $quiz->is_published
+                && $quiz->module->category->is_published
+                && $quiz->module->isVisibleToFamily($player->family_id),
             404,
         );
 

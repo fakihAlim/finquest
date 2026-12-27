@@ -6,6 +6,8 @@ class InterestCalculatorService
 {
     public const SECONDS_PER_YEAR = 31536000; // 365 * 86400
 
+    public const EARLY_WITHDRAWAL_PENALTY_RATE = '0.030000'; // 3% p.a.
+
     private const INTERNAL_SCALE = 16;
 
     private const STORAGE_SCALE = 10;
@@ -65,6 +67,33 @@ class InterestCalculatorService
         $raw = bcdiv($numerator, '365', self::INTERNAL_SCALE);
 
         return (int) $this->roundHalfUp($raw, 0);
+    }
+
+    /**
+     * Menghitung suku bunga pencairan awal deposito (bunga kontrak dikurangi penalti 3% p.a., minimal 0%).
+     */
+    public function calculateEarlyWithdrawalRate(
+        string $annualRateDecimal,
+        string $penaltyRateDecimal = self::EARLY_WITHDRAWAL_PENALTY_RATE,
+    ): string {
+        $reduced = bcsub($annualRateDecimal, $penaltyRateDecimal, 6);
+
+        return bccomp($reduced, '0', 6) > 0 ? $reduced : '0.000000';
+    }
+
+    /**
+     * Estimasi bunga harian dalam bentuk desimal string (skala 2 desimal) untuk tampilan perkembangan harian.
+     */
+    public function calculateDailyInterestDecimal(int $principal, string $annualRateDecimal): string
+    {
+        if ($principal <= 0 || bccomp($annualRateDecimal, '0', self::STORAGE_SCALE) <= 0) {
+            return '0.00';
+        }
+
+        $pr = bcmul((string) $principal, $annualRateDecimal, self::INTERNAL_SCALE);
+        $daily = bcdiv($pr, '365', self::INTERNAL_SCALE);
+
+        return $this->roundHalfUp($daily, 2);
     }
 
     public function roundHalfUp(string $value, int $precision = 0): string

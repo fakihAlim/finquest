@@ -18,6 +18,7 @@ use App\Http\Controllers\Child\LearningController;
 use App\Http\Controllers\Child\NotificationController;
 use App\Http\Controllers\Child\PlayerSpaceController;
 use App\Http\Controllers\Child\SavingsController;
+use App\Http\Controllers\Child\ShopController;
 use App\Http\Controllers\Child\TransactionController;
 use App\Http\Controllers\Child\WalletController;
 use App\Http\Controllers\Child\WorldMapController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Parent\DashboardController as ParentDashboardController
 use App\Http\Controllers\Parent\FamilyController;
 use App\Http\Controllers\Parent\FamilyInsightsController;
 use App\Http\Controllers\Parent\FamilyRewardController;
+use App\Http\Controllers\Parent\LearningController as ParentLearningController;
 use App\Http\Controllers\Parent\NotificationController as ParentNotificationController;
 use App\Http\Controllers\Parent\PlayerController;
 use Illuminate\Http\Request;
@@ -107,6 +109,17 @@ Route::middleware(['auth', 'role:parent'])->prefix('parent')->name('parent.')->g
     Route::get('/rewards', [FamilyRewardController::class, 'index'])->name('rewards.index');
     Route::post('/rewards', [FamilyRewardController::class, 'store'])->name('rewards.store');
     Route::post('/rewards/{reward}/fulfill', [FamilyRewardController::class, 'fulfill'])->name('rewards.fulfill');
+
+    Route::get('/learning', [ParentLearningController::class, 'index'])->name('learning.index');
+    Route::get('/learning/csv-template', [ParentLearningController::class, 'downloadCsvTemplate'])->name('learning.csv-template');
+    Route::post('/learning/import-csv', [ParentLearningController::class, 'importCsv'])->name('learning.import-csv');
+    Route::post('/learning/modules', [ParentLearningController::class, 'storeModule'])->name('learning.modules.store');
+    Route::post('/learning/modules/{module}/share-public', [ParentLearningController::class, 'sharePublic'])->name('learning.modules.share-public');
+    Route::delete('/learning/modules/{module}', [ParentLearningController::class, 'destroyModule'])->name('learning.modules.destroy');
+    Route::post('/learning/lessons', [ParentLearningController::class, 'storeLesson'])->name('learning.lessons.store');
+    Route::patch('/learning/lessons/{lesson}/toggle', [ParentLearningController::class, 'toggleLessonPublish'])->name('learning.lessons.toggle');
+    Route::post('/learning/quizzes', [ParentLearningController::class, 'storeQuiz'])->name('learning.quizzes.store');
+    Route::post('/learning/questions', [ParentLearningController::class, 'storeQuestion'])->name('learning.questions.store');
 });
 
 Route::middleware(['auth', 'role:child'])->prefix('play')->name('play.')->group(function (): void {
@@ -119,6 +132,7 @@ Route::middleware(['auth', 'role:child'])->prefix('play')->name('play.')->group(
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::get('/finbank', [FinBankController::class, 'overview'])->name('finbank.overview');
     Route::get('/finbank/wallet', [WalletController::class, 'show'])->name('finbank.wallet');
+    Route::post('/finbank/wallet/expenses', [WalletController::class, 'storeExpense'])->name('finbank.wallet.expenses.store');
     Route::get('/finbank/savings', [SavingsController::class, 'show'])->name('finbank.savings');
     Route::post('/finbank/savings/deposit', [SavingsController::class, 'deposit'])->name('finbank.savings.deposit');
     Route::post('/finbank/savings/withdraw', [SavingsController::class, 'withdraw'])->name('finbank.savings.withdraw');
@@ -127,7 +141,7 @@ Route::middleware(['auth', 'role:child'])->prefix('play')->name('play.')->group(
     Route::delete('/finbank/savings/goals/{goal}', [SavingsController::class, 'deleteGoal'])->name('finbank.savings.goals.destroy');
     Route::get('/finbank/deposits', [DepositController::class, 'index'])->name('finbank.deposits');
     Route::post('/finbank/deposits', [DepositController::class, 'store'])->name('finbank.deposits.store');
-    Route::post('/finbank/deposits/{deposit}/withdraw', [DepositController::class, 'rejectEarlyWithdraw'])->name('finbank.deposits.withdraw');
+    Route::post('/finbank/deposits/{deposit}/withdraw', [DepositController::class, 'earlyWithdraw'])->name('finbank.deposits.withdraw');
     Route::get('/finbank/transactions', [TransactionController::class, 'index'])->name('finbank.transactions');
     Route::get('/finbank/report', [FinancialReportController::class, 'show'])->name('finbank.report');
 
@@ -145,6 +159,11 @@ Route::middleware(['auth', 'role:child'])->prefix('play')->name('play.')->group(
     Route::get('/leaderboard', [GamificationController::class, 'leaderboard'])->name('leaderboard.index');
     Route::get('/vouchers', [XpVoucherController::class, 'index'])->name('vouchers.index');
     Route::post('/vouchers/redeem', [XpVoucherController::class, 'redeem'])->name('vouchers.redeem');
+    Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
+    Route::post('/shop/purchase', [ShopController::class, 'purchase'])->name('shop.purchase');
+    Route::post('/shop/equip', [ShopController::class, 'equip'])->name('shop.equip');
+    Route::post('/daily-challenge', [PlayerSpaceController::class, 'answerDailyChallenge'])->name('daily-challenge.answer');
+    Route::post('/rewards/{reward}/request', [PlayerSpaceController::class, 'requestReward'])->name('rewards.request');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
@@ -157,6 +176,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/audit-logs', [UserFamilyController::class, 'auditLogs'])->name('audit-logs.index');
 
     Route::get('/learning', [LearningAdminController::class, 'index'])->name('learning.index');
+    Route::get('/learning/csv-template', [LearningAdminController::class, 'downloadCsvTemplate'])->name('learning.csv-template');
+    Route::post('/learning/import-csv', [LearningAdminController::class, 'importCsv'])->name('learning.import-csv');
+    Route::post('/learning/modules/{module}/approve-public', [LearningAdminController::class, 'approvePublicModule'])->name('learning.modules.approve-public');
+    Route::post('/learning/modules/{module}/reject-public', [LearningAdminController::class, 'rejectPublicModule'])->name('learning.modules.reject-public');
     Route::post('/learning/categories', [LearningAdminController::class, 'storeCategory'])->name('learning.categories.store');
     Route::post('/learning/modules', [LearningAdminController::class, 'storeModule'])->name('learning.modules.store');
     Route::post('/learning/lessons', [LearningAdminController::class, 'storeLesson'])->name('learning.lessons.store');

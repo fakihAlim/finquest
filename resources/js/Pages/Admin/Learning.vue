@@ -1,11 +1,19 @@
 <script setup>
-import { useForm } from '@inertiajs/vue3';
+import { reactive, ref } from 'vue';
+import { router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 
 const props = defineProps({
     categories: { type: Array, required: true },
+    pendingPublicModules: { type: Array, default: () => [] },
+    approvedPublicModules: { type: Array, default: () => [] },
 });
 
+const fileInputRef = ref(null);
+const previewId = ref(null);
+const reviewNotes = reactive({});
+
+const csvForm = useForm({ csv_file: null });
 const catForm = useForm({ title: '', description: '' });
 const modForm = useForm({
     category_id: props.categories[0]?.id ?? '',
@@ -41,6 +49,38 @@ const toggleForm = useForm({});
 const allModules = () => props.categories.flatMap((c) => c.modules.map((m) => ({ ...m, categoryTitle: c.title })));
 const allQuizzes = () => allModules().flatMap((m) => m.quizzes.map((q) => ({ ...q, moduleTitle: m.title })));
 
+const onFileChange = (event) => {
+    csvForm.csv_file = event.target.files?.[0] ?? null;
+    csvForm.clearErrors();
+};
+
+const uploadCsv = () => {
+    csvForm.post(route('admin.learning.import-csv'), {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            csvForm.reset();
+            if (fileInputRef.value) fileInputRef.value.value = '';
+        },
+    });
+};
+
+const approvePublic = (mod) => {
+    router.post(
+        route('admin.learning.modules.approve-public', mod.id),
+        { review_note: reviewNotes[mod.id] || '' },
+        { preserveScroll: true },
+    );
+};
+
+const rejectPublic = (mod) => {
+    router.post(
+        route('admin.learning.modules.reject-public', mod.id),
+        { review_note: reviewNotes[mod.id] || '' },
+        { preserveScroll: true },
+    );
+};
+
 const addCategory = () => catForm.post(route('admin.learning.categories.store'), { onSuccess: () => catForm.reset() });
 const addModule = () => modForm.post(route('admin.learning.modules.store'), { onSuccess: () => modForm.reset('title', 'summary') });
 const addLesson = () => lessonForm.post(route('admin.learning.lessons.store'), { onSuccess: () => lessonForm.reset('title', 'body') });
@@ -55,17 +95,114 @@ const toggleLesson = (id) => toggleForm.patch(route('admin.learning.lessons.togg
 <template>
     <Head title="Admin: Konten Pembelajaran" />
     <AdminLayout>
-        <div class="flex flex-col gap-3 border-b border-[var(--color-line)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-col gap-3 border-b border-[var(--color-line)] pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-extrabold tracking-tight">Konten Pembelajaran & Kuis</h1>
             </div>
-            <Link
-                :href="route('admin.ai.index')"
-                class="fq-btn inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[var(--color-brand)] px-4 text-xs font-bold text-white"
-            >
-                Buat Konten dengan AI →
-            </Link>
+            <div class="flex flex-wrap gap-2">
+                <a
+                    :href="route('admin.learning.csv-template')"
+                    class="fq-btn inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-4 text-xs font-bold text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]"
+                >
+                    Unduh Template CSV
+                </a>
+                <Link
+                    :href="route('admin.ai.index')"
+                    class="fq-btn inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[var(--color-brand)] px-4 text-xs font-bold text-white"
+                >
+                    Buat Konten dengan AI →
+                </Link>
+            </div>
         </div>
+
+        <!-- Import CSV Global -->
+        <section class="mt-5 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+            <h2 class="text-base font-bold">Import Konten & Kuis Global dari CSV</h2>
+            <form class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center" @submit.prevent="uploadCsv">
+                <input
+                    ref="fileInputRef"
+                    type="file"
+                    accept=".csv,text/csv"
+                    required
+                    class="block w-full flex-1 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] px-3 py-2 text-xs"
+                    @change="onFileChange"
+                />
+                <button
+                    type="submit"
+                    :disabled="csvForm.processing || !csvForm.csv_file"
+                    class="fq-btn inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-xl bg-[var(--color-parent)] px-5 text-xs font-bold text-white disabled:opacity-50"
+                >
+                    {{ csvForm.processing ? 'Mengimpor...' : 'Import CSV Global' }}
+                </button>
+            </form>
+            <p v-if="csvForm.errors.csv_file" role="alert" class="mt-2 text-xs font-semibold text-[var(--color-danger)]">
+                {{ csvForm.errors.csv_file }}
+            </p>
+        </section>
+
+        <!-- Antrean Konten Publik Orang Tua -->
+        <section v-if="pendingPublicModules.length > 0" class="mt-6 rounded-2xl border border-[#ebd3a5] bg-[var(--color-accent-soft)] p-5">
+            <h2 class="text-base font-extrabold text-[var(--color-accent)]">
+                Antrean Persetujuan Konten Publik ({{ pendingPublicModules.length }})
+            </h2>
+            <div class="mt-4 space-y-3">
+                <article v-for="mod in pendingPublicModules" :key="mod.id" class="rounded-xl border border-[var(--color-line)] bg-white p-4">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-[var(--color-ink)]">{{ mod.title }}</h3>
+                            <p class="text-xs text-[var(--color-ink-muted)]">
+                                {{ mod.family_name }} ({{ mod.creator_name }}) · {{ mod.category_title }} · {{ mod.lessons.length }} pelajaran · Diajukan {{ mod.submitted_at_label }}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            class="rounded-lg border border-[var(--color-line)] px-2.5 py-1 text-xs font-bold"
+                            @click="previewId = previewId === mod.id ? null : mod.id"
+                        >
+                            {{ previewId === mod.id ? 'Tutup Isi' : 'Lihat Isi' }}
+                        </button>
+                    </div>
+
+                    <div v-if="previewId === mod.id" class="mt-3 space-y-2 rounded-lg bg-[var(--color-paper)] p-3 text-xs">
+                        <div v-for="l in mod.lessons" :key="l.id">
+                            <p class="font-bold">{{ l.title }} ({{ l.estimated_minutes }} mnt)</p>
+                            <p class="text-[var(--color-ink-muted)]">{{ l.body_preview }}</p>
+                        </div>
+                        <div v-for="q in mod.quizzes" :key="q.id" class="border-t border-[var(--color-line)] pt-2">
+                            <p class="font-bold text-[var(--color-parent)]">Kuis: {{ q.title }} ({{ q.questions_count }} soal)</p>
+                            <ul class="mt-1 list-disc pl-4 text-[var(--color-ink-muted)]">
+                                <li v-for="(qt, idx) in q.questions_preview" :key="idx">{{ qt }}</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <input
+                            v-model="reviewNotes[mod.id]"
+                            type="text"
+                            placeholder="Catatan untuk orang tua (opsional saat setuju/tolak)"
+                            class="min-h-[38px] flex-1 rounded-lg border border-[var(--color-line)] px-3 text-xs"
+                        />
+                        <div class="flex gap-2">
+                            <button
+                                type="button"
+                                class="rounded-lg bg-[var(--color-brand)] px-3.5 py-2 text-xs font-bold text-white"
+                                @click="approvePublic(mod)"
+                            >
+                                Setujui ke Publik
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded-lg bg-[var(--color-danger)] px-3.5 py-2 text-xs font-bold text-white"
+                                @click="rejectPublic(mod)"
+                            >
+                                Tolak
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-2">
             <form class="space-y-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5" @submit.prevent="addCategory">
@@ -177,6 +314,21 @@ const toggleLesson = (id) => toggleForm.patch(route('admin.learning.lessons.togg
                     </p>
                 </div>
             </div>
+        </section>
+
+        <section v-if="approvedPublicModules.length > 0" class="mt-8 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+            <h2 class="text-base font-bold text-[var(--color-brand)]">Konten Publik dari Orang Tua ({{ approvedPublicModules.length }})</h2>
+            <ul class="mt-3 divide-y divide-[var(--color-line)] text-sm">
+                <li v-for="mod in approvedPublicModules" :key="mod.id" class="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                    <div>
+                        <p class="font-bold">{{ mod.title }}</p>
+                        <p class="text-xs text-[var(--color-ink-muted)]">{{ mod.family_name }} · {{ mod.category_title }} · {{ mod.lessons.length }} pelajaran</p>
+                    </div>
+                    <span class="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-brand)]">
+                        Disetujui {{ mod.reviewed_at_label }}
+                    </span>
+                </li>
+            </ul>
         </section>
     </AdminLayout>
 </template>

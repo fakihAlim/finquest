@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['family_id', 'user_id', 'login_username', 'display_name', 'avatar_key', 'date_of_birth', 'total_xp', 'current_level', 'status'])]
+#[Fillable(['family_id', 'user_id', 'login_username', 'display_name', 'avatar_key', 'equipped_frame_key', 'equipped_theme_key', 'date_of_birth', 'total_xp', 'current_level', 'status'])]
 class PlayerProfile extends Model
 {
     use HasFactory;

@@ -7,7 +7,9 @@ use App\Domain\Finance\Actions\ProvisionPlayerSavingsAction;
 use App\Domain\Finance\Actions\ProvisionPlayerWalletAction;
 use App\Domain\Finance\Models\Deposit;
 use App\Domain\Gamification\Models\PlayerAchievement;
+use App\Domain\Gamification\Services\DailyStreakService;
 use App\Domain\Gamification\Services\LevelCalculatorService;
+use App\Domain\Gamification\Services\PlayerXpBalanceService;
 use App\Domain\Learning\Models\LearningLesson;
 use App\Domain\Learning\Models\LearningProgress;
 use App\Domain\Quest\Models\PlayerQuest;
@@ -26,6 +28,8 @@ class WorldMapController extends Controller
         private readonly ProvisionPlayerSavingsAction $provisionSavings,
         private readonly LevelCalculatorService $levelCalculator,
         private readonly QuestService $questService,
+        private readonly DailyStreakService $streakService,
+        private readonly PlayerXpBalanceService $xpBalance,
     ) {}
 
     public function __invoke(Request $request): Response
@@ -34,6 +38,7 @@ class WorldMapController extends Controller
         abort_if($player === null, 403, 'Profil pemain tidak ditemukan.');
 
         $family = $this->familyContext->activeFamily($request->user());
+        $timezone = $family?->timezone ?? 'Asia/Jakarta';
         $wallet = $this->provisionWallet->execute($player);
         $savings = $this->provisionSavings->execute($player);
         $activeDeposits = (int) Deposit::query()
@@ -44,7 +49,10 @@ class WorldMapController extends Controller
 
         $totalAssets = (int) $wallet->cached_balance + (int) $savings->cached_balance + $activeDeposits;
 
-        $totalLessons = LearningLesson::query()->where('is_published', true)->count();
+        $totalLessons = LearningLesson::query()
+            ->where('is_published', true)
+            ->whereHas('module', fn ($m) => $m->where('is_published', true)->visibleToFamily($player->family_id))
+            ->count();
         $completedLessons = LearningProgress::query()
             ->where('family_id', $player->family_id)
             ->where('player_id', $player->id)
@@ -52,8 +60,8 @@ class WorldMapController extends Controller
             ->count();
 
         $this->questService->ensureActiveQuestsForPlayer($player);
-        $dailyKey = $this->questService->periodKey('daily', $family->timezone);
-        $weeklyKey = $this->questService->periodKey('weekly', $family->timezone);
+        $dailyKey = $this->questService->periodKey('daily', $timezone);
+        $weeklyKey = $this->questService->periodKey('weekly', $timezone);
         $claimableQuests = PlayerQuest::query()
             ->where('player_id', $player->id)
             ->whereIn('period_key', [$dailyKey, $weeklyKey, 'special'])
@@ -64,15 +72,21 @@ class WorldMapController extends Controller
             ->where('player_id', $player->id)
             ->count();
 
+        $xp = $this->xpBalance->summary($player);
+        $streak = $this->streakService->summary($player, $timezone);
+
         return Inertia::render('Child/WorldMap', [
             'familyName' => $family?->name,
             'player' => [
                 'display_name' => $player->display_name,
                 'avatar_key' => $player->avatar_key,
-                'total_xp' => (int) $player->total_xp,
+                'equipped_frame_key' => $player->equipped_frame_key,
+                'total_xp' => $xp['total_xp'],
+                'available_xp' => $xp['available_xp'],
                 'current_level' => (int) $player->current_level,
             ],
-            'levelInfo' => $this->levelCalculator->describe((int) $player->total_xp),
+            'streak' => $streak,
+            'levelInfo' => $this->levelCalculator->describe($xp['total_xp']),
             'stats' => [
                 'total_assets_label' => CurrencyHelper::formatVrp($totalAssets),
                 'wallet_balance_label' => CurrencyHelper::formatVrp((int) $wallet->cached_balance),

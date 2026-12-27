@@ -8,13 +8,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['family_id', 'player_id', 'title', 'description', 'target_type', 'target_value', 'status', 'fulfilled_at', 'created_by'])]
+#[Fillable(['family_id', 'player_id', 'title', 'description', 'target_type', 'target_value', 'status', 'requested_at', 'fulfilled_at', 'created_by'])]
 class FamilyReward extends Model
 {
     protected function casts(): array
     {
         return [
             'target_value' => 'integer',
+            'requested_at' => 'datetime',
             'fulfilled_at' => 'datetime',
         ];
     }

@@ -177,16 +177,11 @@ class BankingTest extends TestCase
         // Ubah suku bunga produk deposit_30d menjadi 10% -> kontrak berjalan TIDAK boleh ikut berubah!
         FinancialProduct::query()->where('code', 'deposit_30d')->update(['annual_interest_rate' => '0.100000']);
 
-        // TC-014: Sebelum jatuh tempo -> tidak dicairkan & endpoint tarik awal ditolak.
+        // TC-014: Sebelum jatuh tempo -> job jatuh tempo tidak mencairkan otomatis, tetapi pencairan awal manual
+        // diperbolehkan dengan penalti bunga -3% p.a. (mis. 9% -> 6% p.a.; 2% -> 0% p.a.).
         $beforeMaturity = app(ProcessMatureDepositsAction::class)->execute($openedAt->addDays(15));
         $this->assertSame(0, $beforeMaturity['matured_count']);
         $this->assertSame('active', $deposit->fresh()->status);
-
-        $this->actingAs($player->user)
-            ->post("/play/finbank/deposits/{$deposit->id}/withdraw")
-            ->assertSessionHas('error');
-
-        $this->assertSame(50000, (int) $wallet->fresh()->cached_balance);
 
         // TC-015: Saat jatuh tempo -> pokok 100.000 + bunga snapshot 411 = 100.411 kembali ke Wallet.
         $matured = app(ProcessMatureDepositsAction::class)->execute($openedAt->addDays(30));
@@ -206,6 +201,91 @@ class BankingTest extends TestCase
             'type' => 'deposit_matured',
         ]);
 
+        $this->artisan('finance:reconcile')->assertSuccessful();
+    }
+
+    public function test_early_deposit_withdrawal_reduces_interest_rate_by_3_percent_and_tracks_daily_growth(): void
+    {
+        [, , $player] = $this->createFundedChild(300000, 'Keluarga Cair Awal', 'sari_dep');
+        FinancialProduct::query()->create([
+            'family_id' => null,
+            'code' => 'deposit_90d_9pct',
+            'name' => 'Deposito 90 Hari',
+            'product_type' => 'deposit',
+            'annual_interest_rate' => '0.090000',
+            'tenor_days' => 90,
+            'min_amount' => 50000,
+            'max_amount' => null,
+            'is_active' => true,
+        ]);
+
+        $openedAt = now()->subDays(10)->startOfMinute();
+        $deposit = app(OpenDepositAction::class)->execute(
+            actor: $player->user,
+            player: $player,
+            tenorDays: 90,
+            amount: 100000,
+            clientIdempotencyKey: (string) Str::uuid(),
+            openedAt: $openedAt,
+        );
+
+        // Deposito bunga rendah (2%) tidak boleh menghasilkan bunga penalti negatif -> floor 0%.
+        $lowRateDeposit = app(OpenDepositAction::class)->execute(
+            actor: $player->user,
+            player: $player,
+            tenorDays: 7,
+            amount: 50000,
+            clientIdempotencyKey: (string) Str::uuid(),
+            openedAt: now()->subDays(3)->startOfMinute(),
+        );
+
+        // Pastikan halaman menampilkan perkembangan harian.
+        $this->actingAs($player->user)->get(route('play.finbank.deposits'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('deposits', fn ($items) => collect($items)->contains(fn ($row) => $row['id'] === $deposit->id
+                    && $row['early_rate_percent'] === '6'
+                    && count($row['daily_rows']) > 0)));
+
+        $this->actingAs($player->user)->get(route('play.finbank.savings'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->has('dailyForecast', 7));
+
+        // Cairkan deposito 9% pada hari ke-10 -> bunga menjadi 6% p.a.
+        // 100.000 * 0.06 * 10 / 365 = 164.3835 -> round half_up = 164.
+        $wallet = app(ProvisionPlayerWalletAction::class)->execute($player);
+        $this->assertSame(150000, (int) $wallet->fresh()->cached_balance);
+
+        $this->actingAs($player->user)
+            ->post(route('play.finbank.deposits.withdraw', $deposit))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $deposit->refresh();
+        $this->assertSame('withdrawn_early', $deposit->status);
+        $this->assertSame('0.060000', (string) $deposit->early_withdrawal_rate);
+        $this->assertSame(164, (int) $deposit->actual_interest);
+        $this->assertSame(250164, (int) $wallet->fresh()->cached_balance);
+
+        // Pencairan ulang ditolak.
+        $this->actingAs($player->user)
+            ->post(route('play.finbank.deposits.withdraw', $deposit))
+            ->assertSessionHas('error');
+
+        // Cairkan deposito 2% lebih awal -> penalti -3% di-floor menjadi 0%.
+        $this->actingAs($player->user)
+            ->post(route('play.finbank.deposits.withdraw', $lowRateDeposit))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $lowRateDeposit->refresh();
+        $this->assertSame('withdrawn_early', $lowRateDeposit->status);
+        $this->assertSame('0.000000', (string) $lowRateDeposit->early_withdrawal_rate);
+        $this->assertSame(0, (int) $lowRateDeposit->actual_interest);
+        $this->assertSame(300164, (int) $wallet->fresh()->cached_balance);
+
+        $this->assertDatabaseHas('audit_logs', ['action' => 'deposit.withdrawn_early']);
+        $this->assertDatabaseHas('notifications', ['user_id' => $player->user_id, 'type' => 'deposit_early_withdrawn']);
         $this->artisan('finance:reconcile')->assertSuccessful();
     }
 

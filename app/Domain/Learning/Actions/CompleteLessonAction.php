@@ -16,7 +16,9 @@ class CompleteLessonAction
     {
         $lesson->loadMissing('module.category');
         abort_unless(
-            $lesson->is_published && $lesson->module->is_published && $lesson->module->category->is_published,
+            $lesson->is_published
+                && $lesson->module->category->is_published
+                && $lesson->module->isVisibleToFamily($player->family_id),
             404,
         );
 

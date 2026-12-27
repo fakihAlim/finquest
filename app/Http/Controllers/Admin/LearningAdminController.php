@@ -8,9 +8,13 @@ use App\Domain\Learning\Models\LearningLesson;
 use App\Domain\Learning\Models\LearningModule;
 use App\Domain\Learning\Models\Quiz;
 use App\Domain\Learning\Models\QuizQuestion;
+use App\Domain\Learning\Services\LearningCsvService;
+use App\Domain\Notification\Services\FamilyNotifier;
 use App\Http\Controllers\Controller;
+use App\Support\TimeHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -20,16 +24,20 @@ class LearningAdminController extends Controller
 {
     public function __construct(
         private readonly AuditLogger $auditLogger,
+        private readonly FamilyNotifier $familyNotifier,
     ) {}
 
     public function index(): Response
     {
         $categories = LearningCategory::query()
+            ->whereNull('family_id')
             ->with([
-                'modules' => fn ($q) => $q->with([
-                    'lessons' => fn ($lq) => $lq->orderBy('sort_order'),
-                    'quizzes' => fn ($qq) => $qq->with(['questions' => fn ($qr) => $qr->orderBy('sort_order')]),
-                ])->orderBy('sort_order'),
+                'modules' => fn ($q) => $q
+                    ->whereNull('family_id')
+                    ->with([
+                        'lessons' => fn ($lq) => $lq->orderBy('sort_order'),
+                        'quizzes' => fn ($qq) => $qq->with(['questions' => fn ($qr) => $qr->orderBy('sort_order')]),
+                    ])->orderBy('sort_order'),
             ])
             ->orderBy('sort_order')
             ->get()
@@ -64,9 +72,168 @@ class LearningAdminController extends Controller
                 ])->values()->all(),
             ]);
 
+        $mapSharedModule = fn (LearningModule $mod) => [
+            'id' => $mod->id,
+            'title' => $mod->title,
+            'summary' => $mod->summary,
+            'difficulty' => $mod->difficulty,
+            'category_title' => $mod->category?->title ?? '-',
+            'family_name' => $mod->family?->name ?? '-',
+            'creator_name' => $mod->creator?->name ?? '-',
+            'submitted_at_label' => TimeHelper::formatOperational($mod->submitted_for_public_at, 'd M Y H:i'),
+            'reviewed_at_label' => TimeHelper::formatOperational($mod->reviewed_at, 'd M Y H:i'),
+            'public_status' => $mod->public_status,
+            'lessons' => $mod->lessons->map(fn (LearningLesson $l) => [
+                'id' => $l->id,
+                'title' => $l->title,
+                'estimated_minutes' => $l->estimated_minutes,
+                'body_preview' => Str::limit($l->body, 200),
+            ])->values()->all(),
+            'quizzes' => $mod->quizzes->map(fn (Quiz $q) => [
+                'id' => $q->id,
+                'title' => $q->title,
+                'pass_score' => $q->pass_score,
+                'questions_count' => $q->questions->count(),
+                'questions_preview' => $q->questions->take(3)->pluck('question_text')->all(),
+            ])->values()->all(),
+        ];
+
+        $pendingPublicModules = LearningModule::query()
+            ->whereNotNull('family_id')
+            ->where('public_status', 'pending')
+            ->with(['category:id,title', 'family:id,name', 'creator:id,name', 'lessons', 'quizzes.questions'])
+            ->orderBy('submitted_for_public_at')
+            ->get()
+            ->map($mapSharedModule)
+            ->values();
+
+        $approvedPublicModules = LearningModule::query()
+            ->whereNotNull('family_id')
+            ->where('public_status', 'approved')
+            ->with(['category:id,title', 'family:id,name', 'creator:id,name', 'lessons', 'quizzes.questions'])
+            ->latest('reviewed_at')
+            ->limit(20)
+            ->get()
+            ->map($mapSharedModule)
+            ->values();
+
         return Inertia::render('Admin/Learning', [
             'categories' => $categories,
+            'pendingPublicModules' => $pendingPublicModules,
+            'approvedPublicModules' => $approvedPublicModules,
         ]);
+    }
+
+    public function downloadCsvTemplate(LearningCsvService $csvService): HttpResponse
+    {
+        return response($csvService->templateCsv(), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="finquest-template-konten-kuis.csv"',
+        ]);
+    }
+
+    public function importCsv(Request $request, LearningCsvService $csvService): RedirectResponse
+    {
+        $request->validate([
+            'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
+        ], [
+            'csv_file.required' => 'Pilih file CSV terlebih dahulu.',
+            'csv_file.mimes' => 'Format file harus .csv.',
+            'csv_file.max' => 'Ukuran file CSV maksimal 2 MB.',
+        ]);
+
+        $stats = $csvService->import($request->file('csv_file'), $request->user(), null);
+
+        $this->auditLogger->log(
+            action: 'admin.learning_csv_imported',
+            actor: $request->user(),
+            familyId: null,
+            subject: null,
+            metadata: $stats,
+            ipAddress: $request->ip(),
+        );
+
+        return back()->with(
+            'success',
+            "Import CSV berhasil: {$stats['modules_created']} modul baru, {$stats['lessons_created']} pelajaran, {$stats['quizzes_created']} kuis baru, {$stats['questions_created']} soal ditambahkan.",
+        );
+    }
+
+    public function approvePublicModule(Request $request, LearningModule $module): RedirectResponse
+    {
+        abort_if($module->family_id === null, 404);
+
+        $validated = $request->validate([
+            'review_note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $module->update([
+            'public_status' => 'approved',
+            'is_published' => true,
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => TimeHelper::nowUtc(),
+            'review_note' => isset($validated['review_note']) && trim($validated['review_note']) !== ''
+                ? trim($validated['review_note'])
+                : null,
+        ]);
+
+        $this->familyNotifier->notifyParents(
+            familyId: (int) $module->family_id,
+            type: 'learning_public_approved',
+            title: 'Konten Disetujui untuk Publik',
+            body: "Modul \"{$module->title}\" telah disetujui admin dan kini dapat dipelajari oleh seluruh pengguna FinQuest.",
+            data: ['module_id' => $module->id],
+        );
+
+        $this->auditLogger->log(
+            action: 'admin.learning_module_approved',
+            actor: $request->user(),
+            familyId: (int) $module->family_id,
+            subject: $module,
+            metadata: ['title' => $module->title, 'review_note' => $module->review_note],
+            ipAddress: $request->ip(),
+        );
+
+        return back()->with('success', "Modul \"{$module->title}\" disetujui dan tampil untuk semua pengguna.");
+    }
+
+    public function rejectPublicModule(Request $request, LearningModule $module): RedirectResponse
+    {
+        abort_if($module->family_id === null, 404);
+
+        $validated = $request->validate([
+            'review_note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $note = isset($validated['review_note']) && trim($validated['review_note']) !== ''
+            ? trim($validated['review_note'])
+            : 'Perlu penyesuaian materi sebelum dapat dipublikasikan secara umum.';
+
+        $module->update([
+            'public_status' => 'rejected',
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => TimeHelper::nowUtc(),
+            'review_note' => $note,
+        ]);
+
+        $this->familyNotifier->notifyParents(
+            familyId: (int) $module->family_id,
+            type: 'learning_public_rejected',
+            title: 'Pengajuan Konten Publik Perlu Revisi',
+            body: "Modul \"{$module->title}\" belum disetujui untuk publik: {$note}",
+            data: ['module_id' => $module->id],
+        );
+
+        $this->auditLogger->log(
+            action: 'admin.learning_module_rejected',
+            actor: $request->user(),
+            familyId: (int) $module->family_id,
+            subject: $module,
+            metadata: ['title' => $module->title, 'review_note' => $note],
+            ipAddress: $request->ip(),
+        );
+
+        return back()->with('success', "Pengajuan modul \"{$module->title}\" ditolak dengan catatan.");
     }
 
     public function storeCategory(Request $request): RedirectResponse

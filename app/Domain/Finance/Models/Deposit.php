@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'financial_product_id',
     'principal_amount',
     'annual_interest_rate',
+    'early_withdrawal_rate',
     'tenor_days',
     'opened_at',
     'maturity_at',
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'actual_interest',
     'status',
     'matured_at',
+    'early_withdrawn_at',
 ])]
 class Deposit extends Model
 {
@@ -30,12 +32,14 @@ class Deposit extends Model
         return [
             'principal_amount' => 'integer',
             'annual_interest_rate' => 'decimal:6',
+            'early_withdrawal_rate' => 'decimal:6',
             'tenor_days' => 'integer',
             'opened_at' => 'datetime',
             'maturity_at' => 'datetime',
             'projected_interest' => 'integer',
             'actual_interest' => 'integer',
             'matured_at' => 'datetime',
+            'early_withdrawn_at' => 'datetime',
         ];
     }
 

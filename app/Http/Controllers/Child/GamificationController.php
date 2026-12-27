@@ -8,6 +8,7 @@ use App\Domain\Gamification\Models\PlayerAchievement;
 use App\Domain\Gamification\Models\XpTransaction;
 use App\Domain\Gamification\Services\AchievementService;
 use App\Domain\Gamification\Services\LevelCalculatorService;
+use App\Domain\Gamification\Services\PlayerXpBalanceService;
 use App\Domain\Leaderboard\Actions\GenerateFamilyLeaderboardAction;
 use App\Domain\Leaderboard\Models\LeaderboardCategory;
 use App\Domain\Leaderboard\Models\LeaderboardSnapshot;
@@ -29,6 +30,7 @@ class GamificationController extends Controller
         private readonly QuestService $questService,
         private readonly AchievementService $achievementService,
         private readonly LevelCalculatorService $levelCalculator,
+        private readonly PlayerXpBalanceService $xpBalance,
     ) {}
 
     public function quests(Request $request): Response
@@ -80,12 +82,16 @@ class GamificationController extends Controller
             })
             ->values();
 
+        $xp = $this->xpBalance->summary($player);
+
         return Inertia::render('Child/Quests/Index', [
             'daily' => $playerQuests->where('frequency', 'daily')->values()->all(),
             'weekly' => $playerQuests->where('frequency', 'weekly')->values()->all(),
             'special' => $playerQuests->where('frequency', 'special')->values()->all(),
-            'levelInfo' => $this->levelCalculator->describe((int) $player->total_xp),
-            'totalXp' => (int) $player->total_xp,
+            'levelInfo' => $this->levelCalculator->describe($xp['total_xp']),
+            'totalXp' => $xp['total_xp'],
+            'availableXp' => $xp['available_xp'],
+            'spentXp' => $xp['spent_xp'],
         ]);
     }
 
@@ -130,6 +136,8 @@ class GamificationController extends Controller
 
         $this->achievementService->evaluateForPlayer($player);
         $family = $this->familyContext->activeFamily($request->user());
+        $metrics = $this->achievementService->collectMetrics($player->fresh());
+        $xp = $this->xpBalance->summary($player->fresh());
 
         $awards = PlayerAchievement::query()
             ->where('family_id', $player->family_id)
@@ -141,8 +149,11 @@ class GamificationController extends Controller
             ->where('is_active', true)
             ->orderBy('id')
             ->get()
-            ->map(function (Achievement $ach) use ($awards, $family): array {
+            ->map(function (Achievement $ach) use ($awards, $family, $metrics): array {
                 $award = $awards->get($ach->id);
+                $target = max(1, (int) $ach->criteria_value);
+                $current = (int) ($metrics[$ach->criteria_type] ?? 0);
+                $progressPercent = $award !== null ? 100 : (int) min(100, round(($current / $target) * 100));
 
                 return [
                     'id' => $ach->id,
@@ -150,6 +161,9 @@ class GamificationController extends Controller
                     'description' => $ach->description,
                     'badge_color' => $ach->badge_color,
                     'is_unlocked' => $award !== null,
+                    'current_value' => min($current, $target),
+                    'target_value' => $target,
+                    'progress_percent' => $progressPercent,
                     'awarded_at_label' => $award ? TimeHelper::formatOperational($award->awarded_at, 'd M Y', $family?->timezone) : null,
                 ];
             });
@@ -169,8 +183,10 @@ class GamificationController extends Controller
             ]);
 
         return Inertia::render('Child/Achievements/Index', [
-            'levelInfo' => $this->levelCalculator->describe((int) $player->total_xp),
-            'totalXp' => (int) $player->total_xp,
+            'levelInfo' => $this->levelCalculator->describe($xp['total_xp']),
+            'totalXp' => $xp['total_xp'],
+            'availableXp' => $xp['available_xp'],
+            'spentXp' => $xp['spent_xp'],
             'achievements' => $achievements,
             'unlockedCount' => $awards->count(),
             'totalCount' => $achievements->count(),

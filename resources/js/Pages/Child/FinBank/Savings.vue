@@ -6,10 +6,12 @@ import FinBankTabs from '@/Components/FinBankTabs.vue';
 import AnimatedNumber from '@/Components/AnimatedNumber.vue';
 import ConfettiBurst from '@/Components/ConfettiBurst.vue';
 import LandmarkHeader from '@/Components/LandmarkHeader.vue';
+import GrowthChart from '@/Components/GrowthChart.vue';
 
 const props = defineProps({
     wallet: { type: Object, required: true },
     savings: { type: Object, required: true },
+    dailyForecast: { type: Array, default: () => [] },
     goals: { type: Array, default: () => [] },
     accruals: { type: Object, required: true },
 });
@@ -193,8 +195,21 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                 <ul v-else class="mt-4 space-y-3">
                     <li v-for="goal in goals" :key="goal.id" class="fq-card rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <p class="text-sm font-bold text-[var(--color-ink)]">{{ goal.title }} <span class="text-xs font-semibold text-[var(--color-ink-muted)] tabular-nums">(Target {{ goal.target_label }})</span></p>
-                            <div class="flex items-center gap-2">
+                            <div>
+                                <p class="text-sm font-bold text-[var(--color-ink)]">{{ goal.title }} <span class="text-xs font-semibold text-[var(--color-ink-muted)] tabular-nums">(Target {{ goal.target_label }})</span></p>
+                                <p v-if="!goal.is_reached" class="mt-0.5 text-xs font-semibold text-[var(--color-accent)] tabular-nums">
+                                    Kurang {{ goal.shortfall_label }} lagi
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button
+                                    v-if="goal.status === 'active' && !goal.is_reached && wallet.balance > 0"
+                                    type="button"
+                                    class="rounded-lg bg-[var(--color-brand-soft)] px-2.5 py-1 text-xs font-bold text-[var(--color-brand)] hover:bg-[#cde5e5]"
+                                    @click="depositForm.amount = Math.min(goal.shortfall_amount, wallet.balance)"
+                                >
+                                    Setor {{ goal.shortfall_amount <= wallet.balance ? 'Kekurangannya' : 'Maksimal' }}
+                                </button>
                                 <button v-if="goal.status === 'active' && goal.is_reached" type="button" class="fq-btn fq-pulse-amber rounded-lg bg-[var(--color-brand)] px-2.5 py-1 text-xs font-bold text-white" @click="completeGoal(goal.id)">Tandai Tercapai</button>
                                 <button type="button" class="rounded-lg border border-[var(--color-line)] px-2.5 py-1 text-xs font-semibold text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]" @click="deleteGoal(goal.id)">Hapus</button>
                             </div>
@@ -237,6 +252,46 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                 </div>
             </section>
         </div>
+
+        <section v-if="dailyForecast.length > 0" class="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-lg font-bold text-[var(--color-ink)]">Perkembangan Bunga per Hari (7 Hari)</h2>
+                <span class="rounded-lg bg-[var(--color-brand-soft)] px-3 py-1 text-xs font-extrabold text-[var(--color-brand)] tabular-nums">
+                    +{{ savings.daily_interest_label }} / hari
+                </span>
+            </div>
+            <div class="mt-4">
+                <GrowthChart
+                    :labels="dailyForecast.map((d) => `H${d.day}`)"
+                    :values="dailyForecast.map((d) => d.balance_amount)"
+                    color="#0f5c5c"
+                />
+            </div>
+            <div class="mt-4 overflow-x-auto">
+                <table class="min-w-full divide-y divide-[var(--color-line)] text-left text-xs sm:text-sm">
+                    <thead>
+                        <tr class="text-xs font-semibold text-[var(--color-ink-muted)]">
+                            <th class="py-2 pr-4">Hari</th>
+                            <th class="py-2 pr-4">Tanggal</th>
+                            <th class="py-2 pr-4">Bunga Mentah</th>
+                            <th class="py-2 pr-4">Masuk Saldo</th>
+                            <th class="py-2 pr-4">Akumulasi</th>
+                            <th class="py-2">Saldo Akhir</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--color-line)]">
+                        <tr v-for="day in dailyForecast" :key="day.day">
+                            <td class="whitespace-nowrap py-2.5 pr-4 font-bold tabular-nums">Hari {{ day.day }}</td>
+                            <td class="whitespace-nowrap py-2.5 pr-4 text-[var(--color-ink-muted)] tabular-nums">{{ day.date_label }}</td>
+                            <td class="whitespace-nowrap py-2.5 pr-4 text-[var(--color-ink-muted)] tabular-nums">+{{ day.raw_interest }}</td>
+                            <td class="whitespace-nowrap py-2.5 pr-4 font-bold text-[var(--color-brand)] tabular-nums">+{{ day.interest_added_label }}</td>
+                            <td class="whitespace-nowrap py-2.5 pr-4 tabular-nums">+{{ day.cumulative_interest_label }}</td>
+                            <td class="whitespace-nowrap py-2.5 font-extrabold tabular-nums">{{ day.balance_label }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
         <section class="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
             <h2 class="text-lg font-bold text-[var(--color-ink)]">Riwayat Bunga Tabungan</h2>

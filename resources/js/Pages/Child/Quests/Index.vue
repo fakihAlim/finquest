@@ -12,6 +12,8 @@ defineProps({
     special: { type: Array, required: true },
     levelInfo: { type: Object, required: true },
     totalXp: { type: Number, required: true },
+    availableXp: { type: Number, default: 0 },
+    spentXp: { type: Number, default: 0 },
 });
 
 const claimForm = useForm({});
@@ -52,7 +54,10 @@ const sections = [
                     <p class="text-xl font-extrabold text-[var(--color-ink)]">
                         <AnimatedNumber :value="totalXp" suffix=" XP" />
                     </p>
-                    <Link :href="route('play.vouchers.index')" class="mt-1 inline-block text-[11px] font-bold text-[var(--color-brand)] hover:underline">
+                    <p class="text-[11px] font-semibold text-[var(--color-ink-muted)] tabular-nums">
+                        Siap ditukar: <strong class="text-[var(--color-brand)]">{{ availableXp }} XP</strong>
+                    </p>
+                    <Link :href="route('play.vouchers.index')" class="mt-0.5 inline-block text-[11px] font-bold text-[var(--color-brand)] hover:underline">
                         Tukar XP →
                     </Link>
                 </div>

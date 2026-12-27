@@ -91,7 +91,7 @@ class AchievementService
     /**
      * @return array<string, int>
      */
-    private function collectMetrics(PlayerProfile $player): array
+    public function collectMetrics(PlayerProfile $player): array
     {
         return [
             'lessons_completed' => LearningProgress::query()

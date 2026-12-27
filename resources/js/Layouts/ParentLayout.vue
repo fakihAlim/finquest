@@ -13,8 +13,9 @@ const { canInstall, promptInstall } = usePwaInstall();
 
 const navItems = [
     { label: 'Ringkasan', routeName: 'parent.dashboard' },
-    { label: 'Akun Anak', routeName: 'parent.players.index' },
+    { label: 'Anak', routeName: 'parent.players.index' },
     { label: 'Uang Saku', routeName: 'parent.allowances.index' },
+    { label: 'Konten', routeName: 'parent.learning.index' },
     { label: 'Hadiah', routeName: 'parent.rewards.index' },
     { label: 'Laporan', routeName: 'parent.reports.index' },
     { label: 'Ekonomi', routeName: 'parent.economy.edit' },

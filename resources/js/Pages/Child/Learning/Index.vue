@@ -101,6 +101,12 @@ const filteredModules = computed(() => {
                             <span class="rounded-md bg-[var(--color-parent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-parent)]">
                                 {{ difficultyLabel(mod.difficulty) }}
                             </span>
+                            <span
+                                v-if="mod.is_family_private"
+                                class="rounded-md bg-[#f3e8ff] px-2 py-0.5 text-[11px] font-bold text-[#6b21a8]"
+                            >
+                                Dari Orang Tua
+                            </span>
                         </div>
                         <span
                             v-if="mod.quiz_passed"

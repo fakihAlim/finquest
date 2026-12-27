@@ -7,6 +7,8 @@ import LandmarkHeader from '@/Components/LandmarkHeader.vue';
 const props = defineProps({
     levelInfo: { type: Object, required: true },
     totalXp: { type: Number, required: true },
+    availableXp: { type: Number, default: 0 },
+    spentXp: { type: Number, default: 0 },
     achievements: { type: Array, required: true },
     unlockedCount: { type: Number, required: true },
     totalCount: { type: Number, required: true },
@@ -41,9 +43,12 @@ const filteredBadges = computed(() => {
                     </p>
                 </div>
                 <div class="fq-card fq-pop rounded-2xl bg-[var(--color-accent-soft)] p-4" style="--d: 120ms">
-                    <p class="text-xs font-semibold text-[var(--color-accent)]">Total XP</p>
+                    <p class="text-xs font-semibold text-[var(--color-accent)]">Total XP (Level)</p>
                     <p class="mt-1 text-2xl font-extrabold">
                         <AnimatedNumber :value="totalXp" suffix=" XP" />
+                    </p>
+                    <p class="mt-0.5 text-xs font-semibold text-[var(--color-ink-muted)] tabular-nums">
+                        XP Tersedia: <strong class="text-[var(--color-brand)]">{{ availableXp }} XP</strong>
                     </p>
                     <Link :href="route('play.vouchers.index')" class="mt-1 inline-block text-xs font-bold text-[var(--color-brand)] hover:underline">
                         Tukar ke Voucher VRp →
@@ -104,8 +109,17 @@ const filteredBadges = computed(() => {
                 </div>
                 <h2 class="mt-3 text-base font-bold text-[var(--color-ink)]">{{ badge.title }}</h2>
                 <p class="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]">{{ badge.description }}</p>
-                <p class="mt-3 text-xs font-semibold" :class="badge.is_unlocked ? 'text-[var(--color-brand)]' : 'text-[var(--color-ink-muted)]'">
-                    {{ badge.is_unlocked ? `Diraih ${badge.awarded_at_label}` : 'Belum terbuka' }}
+                <div v-if="!badge.is_unlocked" class="mt-3">
+                    <div class="flex justify-between text-[11px] font-semibold text-[var(--color-ink-muted)] tabular-nums">
+                        <span>Progres</span>
+                        <span>{{ badge.current_value }} / {{ badge.target_value }}</span>
+                    </div>
+                    <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-muted)]">
+                        <div class="fq-progress h-full rounded-full bg-[var(--color-parent)]" :style="{ width: `${badge.progress_percent}%` }" />
+                    </div>
+                </div>
+                <p v-else class="mt-3 text-xs font-semibold text-[var(--color-brand)]">
+                    Diraih {{ badge.awarded_at_label }}
                 </p>
             </article>
         </TransitionGroup>

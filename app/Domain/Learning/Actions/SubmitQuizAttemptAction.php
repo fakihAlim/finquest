@@ -25,7 +25,9 @@ class SubmitQuizAttemptAction
     ): QuizAttempt {
         $quiz->loadMissing(['module.category', 'questions']);
         abort_unless(
-            $quiz->is_published && $quiz->module->is_published && $quiz->module->category->is_published,
+            $quiz->is_published
+                && $quiz->module->category->is_published
+                && $quiz->module->isVisibleToFamily($player->family_id),
             404,
         );
 

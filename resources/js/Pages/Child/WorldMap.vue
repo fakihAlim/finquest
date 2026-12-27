@@ -10,6 +10,7 @@ const worldMapSrc = assetUrl('/images/world-map.jpg');
 const props = defineProps({
     familyName: { type: String, default: 'Keluarga' },
     player: { type: Object, required: true },
+    streak: { type: Object, default: () => ({ current_streak: 0, active_today: false }) },
     levelInfo: { type: Object, required: true },
     stats: { type: Object, required: true },
     avatars: { type: Array, default: () => [] },
@@ -116,7 +117,7 @@ const onLeave = () => {
     <ChildLayout full-viewport>
         <!-- Satu halaman penuh (tanpa scroll): Bar HUD tipis + Peta Ilustrasi Utama + Dock Bawah -->
         <div
-            class="flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden bg-gradient-to-b from-[#bae4f6] via-[#d7f0dc] to-[#b5dba7] px-3 py-2 sm:px-5 sm:py-2.5"
+            class="flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden bg-gradient-to-b from-[#bae4f6] via-[#d7f0dc] to-[#b5dba7] px-3 pb-16 pt-2 sm:px-5 sm:pt-2.5 md:pb-2.5"
             @mousemove="onMove"
             @mouseleave="onLeave"
         >
@@ -124,21 +125,32 @@ const onLeave = () => {
             <div class="mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between gap-2">
                 <div class="fq-enter flex items-center gap-2 rounded-2xl border border-white/80 bg-white/90 px-3 py-1.5 shadow-sm backdrop-blur-md">
                     <div class="fq-bob">
-                        <AvatarBadge :name="player.display_name" :avatar-key="player.avatar_key" :avatars="avatars" size="sm" />
+                        <AvatarBadge :name="player.display_name" :avatar-key="player.avatar_key" :frame-key="player.equipped_frame_key" :avatars="avatars" size="sm" />
                     </div>
                     <div class="leading-tight">
                         <p class="text-xs font-extrabold text-[var(--color-ink)] sm:text-sm">Kota {{ familyName }}</p>
                         <p class="text-[11px] font-semibold text-[var(--color-ink-muted)] tabular-nums">
-                            Lv {{ levelInfo.level }} ({{ levelInfo.title }}) · <AnimatedNumber :value="player.total_xp" suffix=" XP" />
+                            Lv {{ levelInfo.level }} · <AnimatedNumber :value="player.available_xp ?? player.total_xp" suffix=" XP" />
                         </p>
                     </div>
                 </div>
 
-                <div class="fq-enter flex items-center gap-2 rounded-2xl border border-white/80 bg-white/90 px-3.5 py-1.5 shadow-sm backdrop-blur-md" style="--d: 60ms">
-                    <span class="fq-sparkle h-2.5 w-2.5 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
-                    <div class="text-right leading-tight">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-[var(--color-brand)]">Total Aset</p>
-                        <p class="text-xs font-extrabold text-[var(--color-ink)] tabular-nums sm:text-sm">{{ stats.total_assets_label }}</p>
+                <div class="flex items-center gap-2">
+                    <div
+                        class="fq-enter hidden items-center gap-1 rounded-2xl border border-white/80 bg-white/90 px-3 py-1.5 text-xs font-extrabold shadow-sm backdrop-blur-md sm:flex"
+                        :class="streak.current_streak > 0 ? 'text-[#c2410c]' : 'text-[var(--color-ink-muted)]'"
+                        style="--d: 40ms"
+                    >
+                        <span aria-hidden="true">{{ streak.current_streak > 0 ? '🔥' : '✨' }}</span>
+                        <span class="tabular-nums">{{ streak.current_streak > 0 ? `${streak.current_streak} hari` : 'Mulai Streak' }}</span>
+                    </div>
+
+                    <div class="fq-enter flex items-center gap-2 rounded-2xl border border-white/80 bg-white/90 px-3.5 py-1.5 shadow-sm backdrop-blur-md" style="--d: 60ms">
+                        <span class="fq-sparkle h-2.5 w-2.5 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
+                        <div class="text-right leading-tight">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-[var(--color-brand)]">Total Aset</p>
+                            <p class="text-xs font-extrabold text-[var(--color-ink)] tabular-nums sm:text-sm">{{ stats.total_assets_label }}</p>
+                        </div>
                     </div>
                 </div>
             </div>
