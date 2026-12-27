@@ -121,6 +121,8 @@ class LearningAdminController extends Controller
             'categories' => $categories,
             'pendingPublicModules' => $pendingPublicModules,
             'approvedPublicModules' => $approvedPublicModules,
+            'csvTemplateUrl' => route('admin.learning.csv-template'),
+            'csvImportUrl' => route('admin.learning.import-csv'),
         ]);
     }
 

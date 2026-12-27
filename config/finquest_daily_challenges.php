@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'xp_reward' => 10,
+    'xp_reward' => 25,
     'scenarios' => [
         [
             'key' => 'diskon_mainan',

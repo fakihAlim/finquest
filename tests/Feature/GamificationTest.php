@@ -59,31 +59,31 @@ class GamificationTest extends TestCase
         [, , $player] = $this->makeChild('Keluarga XP', 'raka');
         $module = LearningModule::query()->with(['lessons', 'quizzes.questions'])->firstOrFail();
 
-        // Selesaikan 2 pelajaran (+10 +10) dan otomatis menyelesaikan 1 modul (+100) => 120 XP (Level 2!).
+        // Selesaikan 2 pelajaran (+25 +25) dan otomatis menyelesaikan 1 modul (+75) => 125 XP (Level 2!).
         foreach ($module->lessons as $lesson) {
             $this->actingAs($player->user)->post("/play/learning/lessons/{$lesson->id}/complete")->assertRedirect();
         }
 
-        $this->assertSame(120, (int) $player->fresh()->total_xp);
+        $this->assertSame(125, (int) $player->fresh()->total_xp);
         $this->assertSame(2, (int) $player->fresh()->current_level);
 
         // Ulangi pelajaran yang sama: XP tidak boleh bertambah (TC-017).
         $firstLesson = $module->lessons->first();
         $this->actingAs($player->user)->post("/play/learning/lessons/{$firstLesson->id}/complete")->assertRedirect();
-        $this->assertSame(120, (int) $player->fresh()->total_xp);
+        $this->assertSame(125, (int) $player->fresh()->total_xp);
 
-        // Kerjakan kuis dengan jawaban sempurna (+20 lulus +10 bonus sempurna) => 150 XP.
+        // Kerjakan kuis dengan jawaban sempurna (+50 lulus +40 bonus sempurna) => 215 XP.
         $quiz = $module->quizzes->first();
         $answers = [];
         foreach ($quiz->questions as $q) {
             $answers[$q->id] = $q->correct_option;
         }
         $this->actingAs($player->user)->post("/play/learning/quizzes/{$quiz->id}/submit", ['answers' => $answers])->assertRedirect();
-        $this->assertSame(150, (int) $player->fresh()->total_xp);
+        $this->assertSame(215, (int) $player->fresh()->total_xp);
 
-        // Ulangi kuis sempurna yang sama: XP tetap 150 (anti-farming!).
+        // Ulangi kuis sempurna yang sama: XP tetap 215 (anti-farming!).
         $this->actingAs($player->user)->post("/play/learning/quizzes/{$quiz->id}/submit", ['answers' => $answers])->assertRedirect();
-        $this->assertSame(150, (int) $player->fresh()->total_xp);
+        $this->assertSame(215, (int) $player->fresh()->total_xp);
 
         // XP ledger bersifat append-only (tidak boleh diubah/dihapus).
         $xpTx = XpTransaction::query()->firstOrFail();
@@ -126,16 +126,16 @@ class GamificationTest extends TestCase
         // Anak lain tidak boleh mengklaim misi milik Dewi.
         $this->actingAs($playerB->user)->post("/play/quests/{$pq->id}/claim")->assertForbidden();
 
-        // Klaim pertama berhasil: +40 XP dan +VRp5.000 masuk Dompet (30.000 + 5.000 = 35.000).
+        // Klaim pertama berhasil: +40 bonus deposito + 100 misi = 140 XP dan +VRp10.000 masuk Dompet (30.000 + 10.000 = 40.000).
         $this->actingAs($playerA->user)->post("/play/quests/{$pq->id}/claim")->assertRedirect();
         $this->assertSame('rewarded', $pq->fresh()->status);
-        $this->assertSame(40, (int) $playerA->fresh()->total_xp);
-        $this->assertSame(35000, (int) Wallet::query()->where('player_id', $playerA->id)->value('cached_balance'));
+        $this->assertSame(140, (int) $playerA->fresh()->total_xp);
+        $this->assertSame(40000, (int) Wallet::query()->where('player_id', $playerA->id)->value('cached_balance'));
 
         // Klaim kedua ditolak: XP & saldo tidak bertambah ganda!
         $this->actingAs($playerA->user)->post("/play/quests/{$pq->id}/claim")->assertSessionHasErrors('quest');
-        $this->assertSame(40, (int) $playerA->fresh()->total_xp);
-        $this->assertSame(35000, (int) Wallet::query()->where('player_id', $playerA->id)->value('cached_balance'));
+        $this->assertSame(140, (int) $playerA->fresh()->total_xp);
+        $this->assertSame(40000, (int) Wallet::query()->where('player_id', $playerA->id)->value('cached_balance'));
 
         $this->actingAs($playerA->user)->get('/play/quests')->assertOk();
         $this->artisan('finance:reconcile')->assertSuccessful();

@@ -7,7 +7,12 @@ const props = defineProps({
     categories: { type: Array, required: true },
     pendingPublicModules: { type: Array, default: () => [] },
     approvedPublicModules: { type: Array, default: () => [] },
+    csvTemplateUrl: { type: String, default: '' },
+    csvImportUrl: { type: String, default: '' },
 });
+
+const resolvedTemplateUrl = () => props.csvTemplateUrl || `${window.__FQ_BASE_PATH__ || ''}/admin/learning/csv-template`;
+const resolvedImportUrl = () => props.csvImportUrl || `${window.__FQ_BASE_PATH__ || ''}/admin/learning/import-csv`;
 
 const fileInputRef = ref(null);
 const previewId = ref(null);
@@ -55,7 +60,7 @@ const onFileChange = (event) => {
 };
 
 const uploadCsv = () => {
-    csvForm.post(route('admin.learning.import-csv'), {
+    csvForm.post(resolvedImportUrl(), {
         forceFormData: true,
         preserveScroll: true,
         onSuccess: () => {
@@ -101,7 +106,7 @@ const toggleLesson = (id) => toggleForm.patch(route('admin.learning.lessons.togg
             </div>
             <div class="flex flex-wrap gap-2">
                 <a
-                    :href="route('admin.learning.csv-template')"
+                    :href="resolvedTemplateUrl()"
                     class="fq-btn inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-4 text-xs font-bold text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]"
                 >
                     Unduh Template CSV
@@ -138,6 +143,44 @@ const toggleLesson = (id) => toggleForm.patch(route('admin.learning.lessons.togg
             <p v-if="csvForm.errors.csv_file" role="alert" class="mt-2 text-xs font-semibold text-[var(--color-danger)]">
                 {{ csvForm.errors.csv_file }}
             </p>
+            <details class="mt-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] p-3 text-xs">
+                <summary class="cursor-pointer font-bold text-[var(--color-ink)]">Lihat Contoh Pengisian CSV</summary>
+                <p class="mt-2 text-[var(--color-ink-muted)]">
+                    Mendukung pemisah koma (<code>,</code>) atau titik koma (<code>;</code>) dari Excel. Gunakan <code>\n\n</code> untuk paragraf baru pada <code>lesson_body</code>, dan huruf kecil <code>a</code>/<code>b</code>/<code>c</code>/<code>d</code> pada <code>correct_option</code>.
+                </p>
+                <div class="mt-2 overflow-x-auto">
+                    <table class="min-w-full divide-y divide-[var(--color-line)] text-left text-[11px]">
+                        <thead>
+                            <tr class="font-bold text-[var(--color-ink)]">
+                                <th class="py-1.5 pr-3">row_type</th>
+                                <th class="py-1.5 pr-3">category_title</th>
+                                <th class="py-1.5 pr-3">module_title</th>
+                                <th class="py-1.5 pr-3">lesson_title / quiz_title</th>
+                                <th class="py-1.5 pr-3">Isi / Soal</th>
+                                <th class="py-1.5">Kunci</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[var(--color-line)] text-[var(--color-ink-muted)]">
+                            <tr>
+                                <td class="py-1.5 pr-3 font-mono font-bold text-[var(--color-brand)]">lesson</td>
+                                <td class="py-1.5 pr-3">Kebiasaan Hemat</td>
+                                <td class="py-1.5 pr-3">Belanja Cerdas</td>
+                                <td class="py-1.5 pr-3">Catat Uang Jajan</td>
+                                <td class="py-1.5 pr-3">Paragraf 1.\n\nParagraf 2 VRp5.000.</td>
+                                <td class="py-1.5">-</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-3 font-mono font-bold text-[var(--color-parent)]">question</td>
+                                <td class="py-1.5 pr-3">Kebiasaan Hemat</td>
+                                <td class="py-1.5 pr-3">Belanja Cerdas</td>
+                                <td class="py-1.5 pr-3">Kuis Belanja Cerdas</td>
+                                <td class="py-1.5 pr-3">Manfaat mencatat jajan? (option_a..d)</td>
+                                <td class="py-1.5 font-mono font-bold">a</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
         </section>
 
         <!-- Antrean Konten Publik Orang Tua -->

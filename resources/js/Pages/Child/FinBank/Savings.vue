@@ -7,6 +7,7 @@ import AnimatedNumber from '@/Components/AnimatedNumber.vue';
 import ConfettiBurst from '@/Components/ConfettiBurst.vue';
 import LandmarkHeader from '@/Components/LandmarkHeader.vue';
 import GrowthChart from '@/Components/GrowthChart.vue';
+import MoneyInput from '@/Components/MoneyInput.vue';
 
 const props = defineProps({
     wallet: { type: Object, required: true },
@@ -114,7 +115,12 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
 
         <div class="mt-6 grid gap-6 md:grid-cols-2">
             <section class="fq-enter rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6" style="--d: 90ms">
-                <h2 class="text-lg font-bold text-[var(--color-ink)]">Setor ke Tabungan</h2>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-lg font-bold text-[var(--color-ink)]">Setor ke Tabungan</h2>
+                    <span class="rounded-full bg-[var(--color-accent-soft)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--color-accent)]">
+                        +20 XP / hari
+                    </span>
+                </div>
                 <p class="mt-1 text-xs text-[var(--color-ink-muted)]">Pilih cepat atau ketik nominal VRp dari Dompet.</p>
                 <div class="mt-3 flex flex-wrap gap-2">
                     <button
@@ -138,7 +144,7 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                 <form class="mt-4 space-y-4" @submit.prevent="submitDeposit" novalidate>
                     <div>
                         <label for="save_deposit_amount" class="block text-sm font-semibold">Nominal (VRp)</label>
-                        <input id="save_deposit_amount" v-model="depositForm.amount" type="number" min="1" step="1" required class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] px-3.5 text-sm tabular-nums" />
+                        <MoneyInput id="save_deposit_amount" v-model="depositForm.amount" placeholder="Contoh: 30.000" required input-class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-white px-3.5 text-sm tabular-nums" />
                         <p v-if="depositForm.errors.amount" role="alert" class="mt-1 text-xs font-medium text-[var(--color-danger)]">{{ depositForm.errors.amount }}</p>
                     </div>
                     <button type="submit" :disabled="depositForm.processing" class="fq-btn inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-bold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60">
@@ -172,7 +178,7 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                 <form class="mt-4 space-y-4" @submit.prevent="submitWithdraw" novalidate>
                     <div>
                         <label for="save_withdraw_amount" class="block text-sm font-semibold">Nominal (VRp)</label>
-                        <input id="save_withdraw_amount" v-model="withdrawForm.amount" type="number" min="1" step="1" required class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] px-3.5 text-sm tabular-nums" />
+                        <MoneyInput id="save_withdraw_amount" v-model="withdrawForm.amount" placeholder="Contoh: 10.000" required input-class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-white px-3.5 text-sm tabular-nums" />
                         <p v-if="withdrawForm.errors.amount" role="alert" class="mt-1 text-xs font-medium text-[var(--color-danger)]">{{ withdrawForm.errors.amount }}</p>
                     </div>
                     <button type="submit" :disabled="withdrawForm.processing" class="fq-btn inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-5 text-sm font-bold text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] disabled:opacity-60">
@@ -187,7 +193,7 @@ const deleteGoal = (id) => router.delete(route('play.finbank.savings.goals.destr
                 <h2 class="text-lg font-bold text-[var(--color-ink)]">Target Tabungan Pribadi</h2>
                 <form class="mt-4 flex flex-wrap gap-2" @submit.prevent="submitGoal">
                     <input v-model="goalForm.title" type="text" placeholder="Contoh: Sepeda impian" required class="min-h-[42px] min-w-[160px] flex-1 rounded-xl border border-[var(--color-line)] px-3 text-sm" />
-                    <input v-model="goalForm.target_amount" type="number" min="1000" placeholder="Target VRp" required class="min-h-[42px] w-36 rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
+                    <MoneyInput v-model="goalForm.target_amount" placeholder="Target VRp" required input-class="min-h-[42px] w-36 rounded-xl border border-[var(--color-line)] bg-white px-3 text-sm tabular-nums" />
                     <button type="submit" :disabled="goalForm.processing" class="fq-btn min-h-[42px] rounded-xl bg-[var(--color-parent)] px-4 text-xs font-bold text-white">Tambah Target</button>
                 </form>
 

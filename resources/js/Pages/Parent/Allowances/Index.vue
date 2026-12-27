@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import ParentLayout from '@/Layouts/ParentLayout.vue';
 import AvatarBadge from '@/Components/AvatarBadge.vue';
+import MoneyInput from '@/Components/MoneyInput.vue';
 
 const props = defineProps({
     family: { type: Object, required: true },
@@ -224,15 +225,12 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 
                         <div>
                             <label for="manual_amount" class="block text-sm font-semibold text-[var(--color-ink)]">Nominal (VRp)</label>
-                            <input
+                            <MoneyInput
                                 id="manual_amount"
                                 v-model="manualForm.amount"
-                                type="number"
-                                min="1"
-                                step="1"
-                                placeholder="Contoh: 50000"
+                                placeholder="Contoh: 50.000"
                                 required
-                                class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3.5 text-sm tabular-nums"
+                                input-class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3.5 text-sm tabular-nums"
                             />
                             <p v-if="manualForm.errors.amount" role="alert" class="mt-1.5 text-xs font-medium text-[var(--color-danger)]">
                                 {{ manualForm.errors.amount }}
@@ -285,15 +283,12 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                             </div>
                             <div>
                                 <label for="sched_amount" class="block text-sm font-semibold text-[var(--color-ink)]">Nominal (VRp)</label>
-                                <input
+                                <MoneyInput
                                     id="sched_amount"
                                     v-model="scheduleForm.amount"
-                                    type="number"
-                                    min="1"
-                                    step="1"
-                                    placeholder="25000"
+                                    placeholder="25.000"
                                     required
-                                    class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3.5 text-sm tabular-nums"
+                                    input-class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3.5 text-sm tabular-nums"
                                 />
                                 <p v-if="scheduleForm.errors.amount" role="alert" class="mt-1.5 text-xs font-medium text-[var(--color-danger)]">
                                     {{ scheduleForm.errors.amount }}
@@ -577,14 +572,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                 <form class="mt-4 space-y-4" @submit.prevent="submitEditSchedule">
                     <div>
                         <label for="edit_sched_amount" class="block text-sm font-semibold">Nominal (VRp)</label>
-                        <input
+                        <MoneyInput
                             id="edit_sched_amount"
                             v-model="editScheduleForm.amount"
-                            type="number"
-                            min="1"
-                            step="1"
                             required
-                            class="mt-1 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums"
+                            input-class="mt-1 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-white px-3 text-sm tabular-nums"
                         />
                     </div>
                     <div>

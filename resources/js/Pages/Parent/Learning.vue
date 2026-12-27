@@ -7,7 +7,12 @@ const props = defineProps({
     family: { type: Object, required: true },
     categories: { type: Array, required: true },
     modules: { type: Array, required: true },
+    csvTemplateUrl: { type: String, default: '' },
+    csvImportUrl: { type: String, default: '' },
 });
+
+const resolvedTemplateUrl = () => props.csvTemplateUrl || `${window.__FQ_BASE_PATH__ || ''}/parent/learning/csv-template`;
+const resolvedImportUrl = () => props.csvImportUrl || `${window.__FQ_BASE_PATH__ || ''}/parent/learning/import-csv`;
 
 const fileInputRef = ref(null);
 
@@ -77,7 +82,7 @@ const onFileChange = (event) => {
 };
 
 const uploadCsv = () => {
-    csvForm.post(route('parent.learning.import-csv'), {
+    csvForm.post(resolvedImportUrl(), {
         forceFormData: true,
         preserveScroll: true,
         onSuccess: () => {
@@ -142,7 +147,7 @@ const statusMeta = (status) => {
         <div class="flex flex-col gap-3 border-b border-[var(--color-line)] pb-4 sm:flex-row sm:items-center sm:justify-between">
             <h1 class="text-2xl font-extrabold tracking-tight text-[var(--color-ink)]">Konten Keluarga</h1>
             <a
-                :href="route('parent.learning.csv-template')"
+                :href="resolvedTemplateUrl()"
                 class="fq-btn inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-4 text-xs font-bold text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]"
             >
                 Unduh Template CSV
@@ -172,6 +177,12 @@ const statusMeta = (status) => {
             <p v-if="csvForm.errors.csv_file" role="alert" class="mt-2 text-xs font-semibold text-[var(--color-danger)]">
                 {{ csvForm.errors.csv_file }}
             </p>
+            <details class="mt-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] p-3 text-xs">
+                <summary class="cursor-pointer font-bold text-[var(--color-ink)]">Lihat Contoh Pengisian CSV</summary>
+                <p class="mt-2 text-[var(--color-ink-muted)]">
+                    Mendukung pemisah koma (<code>,</code>) atau titik koma (<code>;</code>) dari Excel. Gunakan <code>\n\n</code> untuk paragraf baru pada <code>lesson_body</code>, dan huruf kecil <code>a</code>/<code>b</code>/<code>c</code>/<code>d</code> pada <code>correct_option</code>.
+                </p>
+            </details>
         </section>
 
         <!-- Form Manual -->

@@ -1,6 +1,7 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3';
 import ParentLayout from '@/Layouts/ParentLayout.vue';
+import MoneyInput from '@/Components/MoneyInput.vue';
 
 const props = defineProps({
     players: { type: Array, required: true },
@@ -71,7 +72,14 @@ const targetTypeLabel = (type) => {
                 </div>
                 <div>
                     <label for="rw_val" class="block text-sm font-semibold">Nilai Target</label>
-                    <input id="rw_val" v-model="form.target_value" type="number" min="1" required class="mt-1 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
+                    <MoneyInput
+                        v-if="form.target_type === 'savings_balance'"
+                        id="rw_val"
+                        v-model="form.target_value"
+                        required
+                        input-class="mt-1 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-white px-3 text-sm tabular-nums"
+                    />
+                    <input v-else id="rw_val" v-model="form.target_value" type="number" min="1" required class="mt-1 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
                 </div>
                 <div>
                     <label for="rw_desc" class="block text-sm font-semibold">Catatan (Opsional)</label>

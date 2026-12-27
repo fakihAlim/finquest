@@ -4,6 +4,7 @@ import ChildLayout from '@/Layouts/ChildLayout.vue';
 import AvatarBadge from '@/Components/AvatarBadge.vue';
 import FinBankTabs from '@/Components/FinBankTabs.vue';
 import LandmarkHeader from '@/Components/LandmarkHeader.vue';
+import MoneyInput from '@/Components/MoneyInput.vue';
 
 defineProps({
     player: { type: Object, required: true },
@@ -125,7 +126,13 @@ const typeLabel = (type) => {
                     </div>
                     <div>
                         <label for="exp_amount" class="block text-xs font-semibold">Nominal (VRp)</label>
-                        <input id="exp_amount" v-model="expenseForm.amount" type="number" min="1" required placeholder="Contoh: 5000" class="mt-1 block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
+                        <MoneyInput
+                            id="exp_amount"
+                            v-model="expenseForm.amount"
+                            placeholder="Contoh: 5.000"
+                            required
+                            input-class="mt-1 block min-h-[42px] w-full rounded-xl border border-[var(--color-line)] bg-white px-3 text-sm tabular-nums"
+                        />
                         <p v-if="expenseForm.errors.amount" role="alert" class="mt-1 text-xs text-[var(--color-danger)]">{{ expenseForm.errors.amount }}</p>
                     </div>
                 </div>

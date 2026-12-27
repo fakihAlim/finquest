@@ -102,8 +102,8 @@ class CustomDepositAndSavingsRateTest extends TestCase
 
         $this->assertSame('0.060000', (string) $savings->interest_rate);
         $this->assertTrue(InterestAccrual::query()->where('savings_account_id', $savings->id)->exists());
-        // Deposito lama wajib tetap terkunci di 5%.
-        $this->assertSame('0.050000', (string) Deposit::query()->findOrFail($deposit->id)->annual_interest_rate);
+        // Deposito lama wajib tetap terkunci di 96%.
+        $this->assertSame('0.960000', (string) Deposit::query()->findOrFail($deposit->id)->annual_interest_rate);
     }
 
     public function test_parent_custom_deposit_scheme_is_isolated_per_family(): void
@@ -269,7 +269,7 @@ class CustomDepositAndSavingsRateTest extends TestCase
 
         $this->assertSame('0.085000', (string) $depositProduct->fresh()->annual_interest_rate);
         $this->assertSame(500000, (int) $depositProduct->fresh()->max_amount);
-        $this->assertSame('0.050000', (string) $deposit->fresh()->annual_interest_rate);
+        $this->assertSame('0.960000', (string) $deposit->fresh()->annual_interest_rate);
 
         // Produk khusus keluarga tidak boleh diubah oleh bulk update global.
         $this->assertSame('0.040000', (string) $familyProduct->fresh()->annual_interest_rate);

@@ -97,6 +97,8 @@ class LearningController extends Controller
             ],
             'categories' => $categories,
             'modules' => $modules,
+            'csvTemplateUrl' => route('parent.learning.csv-template'),
+            'csvImportUrl' => route('parent.learning.import-csv'),
         ]);
     }
 

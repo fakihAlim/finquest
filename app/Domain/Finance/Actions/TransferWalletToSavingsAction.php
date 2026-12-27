@@ -7,6 +7,7 @@ use App\Domain\Finance\Data\JournalLine;
 use App\Domain\Finance\Data\LedgerPostResult;
 use App\Domain\Finance\Services\LedgerService;
 use App\Domain\Gamification\Services\AchievementService;
+use App\Domain\Gamification\Services\XpService;
 use App\Domain\Player\Models\PlayerProfile;
 use App\Domain\Quest\Services\QuestService;
 use App\Models\User;
@@ -16,6 +17,10 @@ use Illuminate\Validation\ValidationException;
 
 class TransferWalletToSavingsAction
 {
+    public const DAILY_DEPOSIT_XP_BONUS = 20;
+
+    public const MIN_AMOUNT_FOR_XP = 1000;
+
     public function __construct(
         private readonly ProvisionPlayerWalletAction $provisionWallet,
         private readonly ProvisionPlayerSavingsAction $provisionSavings,
@@ -24,6 +29,7 @@ class TransferWalletToSavingsAction
         private readonly AuditLogger $auditLogger,
         private readonly QuestService $questService,
         private readonly AchievementService $achievementService,
+        private readonly XpService $xpService,
     ) {}
 
     public function execute(
@@ -85,6 +91,19 @@ class TransferWalletToSavingsAction
         });
 
         if (! $result->wasDuplicate) {
+            if ($amount >= self::MIN_AMOUNT_FOR_XP) {
+                $player->loadMissing('family');
+                $todayKey = $nowUtc->setTimezone($player->family?->timezone ?? 'Asia/Jakarta')->format('Y-m-d');
+                $this->xpService->award(
+                    player: $player,
+                    amount: self::DAILY_DEPOSIT_XP_BONUS,
+                    sourceType: 'savings_deposit_bonus',
+                    sourceId: $result->transaction->id,
+                    reason: 'Bonus menabung harian di Tabungan Pintar',
+                    idempotencyKey: "xp:savings_deposit:{$player->id}:{$todayKey}",
+                );
+            }
+
             $this->questService->recordProgress($player, 'savings_deposit');
             $this->achievementService->evaluateForPlayer($player);
         }

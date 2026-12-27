@@ -1,5 +1,6 @@
 <script setup>
-import { router, useForm } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { router, useForm, usePage } from '@inertiajs/vue3';
 import ChildLayout from '@/Layouts/ChildLayout.vue';
 import AvatarBadge from '@/Components/AvatarBadge.vue';
 import AnimatedNumber from '@/Components/AnimatedNumber.vue';
@@ -20,14 +21,35 @@ defineProps({
     avatars: { type: Array, default: () => [] },
 });
 
+const page = usePage();
+const flashError = computed(() => page.props.flash?.error);
+const challengeLocalError = ref('');
+
 const challengeForm = useForm({
     selected_option: '',
 });
 
-const submitChallenge = () => {
-    if (!challengeForm.selected_option) return;
-    challengeForm.post(route('play.daily-challenge.answer'), {
+const submitChallenge = (dailyChallenge) => {
+    challengeLocalError.value = '';
+    if (!challengeForm.selected_option) {
+        challengeLocalError.value = 'Pilih salah satu jawaban terlebih dahulu.';
+        return;
+    }
+
+    let url = dailyChallenge?.submit_url;
+    if (!url) {
+        try {
+            url = route('play.daily-challenge.answer');
+        } catch {
+            url = `${window.__FQ_BASE_PATH__ || ''}/play/daily-challenge`;
+        }
+    }
+
+    challengeForm.post(url, {
         preserveScroll: true,
+        onError: (errors) => {
+            challengeLocalError.value = Object.values(errors)[0] || 'Gagal mengirim jawaban. Silakan coba lagi.';
+        },
     });
 };
 
@@ -144,7 +166,7 @@ const requestReward = (reward) => {
             </div>
             <p class="mt-2 text-sm font-medium text-[var(--color-ink)]">{{ dailyChallenge.question }}</p>
 
-            <form v-if="!dailyChallenge.answered" class="mt-3 space-y-2.5" @submit.prevent="submitChallenge">
+            <form v-if="!dailyChallenge.answered" class="mt-3 space-y-2.5" @submit.prevent="submitChallenge(dailyChallenge)">
                 <div class="grid gap-2 sm:grid-cols-3">
                     <button
                         v-for="opt in dailyChallenge.options"
@@ -156,11 +178,14 @@ const requestReward = (reward) => {
                                 ? 'border-[var(--color-brand)] bg-[var(--color-brand-soft)] text-[var(--color-brand)]'
                                 : 'border-[var(--color-line)] bg-[var(--color-paper)] text-[var(--color-ink)] hover:border-[var(--color-brand)]'
                         "
-                        @click="challengeForm.selected_option = opt.key"
+                        @click="challengeForm.selected_option = opt.key; challengeLocalError = ''"
                     >
                         {{ opt.text }}
                     </button>
                 </div>
+                <p v-if="challengeLocalError || flashError" role="alert" class="rounded-lg bg-[var(--color-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--color-danger)]">
+                    {{ challengeLocalError || flashError }}
+                </p>
                 <button
                     type="submit"
                     :disabled="!challengeForm.selected_option || challengeForm.processing"

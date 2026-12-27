@@ -127,28 +127,28 @@ class BankingTest extends TestCase
         $startTime = CarbonImmutable::parse('2026-12-01 00:00:00', 'UTC');
         $savings->fresh()->update(['last_accrued_at' => $startTime]);
 
-        // TC-011: 1 hari -> 100.000 * 0.03 / 365 = 8.2191780822 -> VRp8, remainder 0.2191780822.
+        // TC-011: 1 hari -> 100.000 * 0.36 / 365 = 98.6301369863 -> VRp98, remainder 0.6301369863.
         $day1 = $startTime->addDay();
         $accrual1 = app(AccrueSavingsInterestAction::class)->execute($savings->fresh(), $day1);
         $this->assertNotNull($accrual1);
-        $this->assertSame(8, (int) $accrual1->interest_amount);
-        $this->assertSame(100008, (int) $savings->fresh()->cached_balance);
-        $this->assertSame('0.2191780822', (string) $savings->fresh()->fractional_interest_remainder);
+        $this->assertSame(98, (int) $accrual1->interest_amount);
+        $this->assertSame(100098, (int) $savings->fresh()->cached_balance);
+        $this->assertSame('0.6301369863', (string) $savings->fresh()->fractional_interest_remainder);
 
         // TC-012: Jalankan ulang untuk cutoff yang sama -> tidak ada bunga ganda!
         $duplicate = app(AccrueAllSavingsInterestAction::class)->execute($day1);
         $this->assertSame(0, $duplicate['accounts_processed']);
-        $this->assertSame(100008, (int) $savings->fresh()->cached_balance);
+        $this->assertSame(100098, (int) $savings->fresh()->cached_balance);
         $this->assertSame(1, InterestAccrual::query()->where('savings_account_id', $savings->id)->count());
 
-        // TC-021: Catch-up 10 hari tertinggal pada saldo 100.008 @ 3%:
-        // 100.008 * 0.03 * 10 / 365 = 82.1983561644 + 0.2191780822 = 82.4175342466 -> VRp82!
+        // TC-021: Catch-up 10 hari tertinggal pada saldo 100.098 @ 36%:
+        // 100.098 * 0.36 * 10 / 365 = 987.2679452055 + 0.6301369863 = 987.8980821918 -> VRp987!
         $day11 = $day1->addDays(10);
         $catchup = app(AccrueAllSavingsInterestAction::class)->execute($day11);
         $this->assertSame(1, $catchup['accounts_processed']);
-        $this->assertSame(82, $catchup['total_interest_posted']);
-        $this->assertSame(100090, (int) $savings->fresh()->cached_balance);
-        $this->assertSame('0.4175342466', (string) $savings->fresh()->fractional_interest_remainder);
+        $this->assertSame(987, $catchup['total_interest_posted']);
+        $this->assertSame(101085, (int) $savings->fresh()->cached_balance);
+        $this->assertSame('0.8980821918', (string) $savings->fresh()->fractional_interest_remainder);
 
         $this->artisan('finance:reconcile')->assertSuccessful();
     }
@@ -158,7 +158,7 @@ class BankingTest extends TestCase
         [, , $player] = $this->createFundedChild(150000);
         $openedAt = CarbonImmutable::parse('2026-12-01 07:00:00', 'UTC');
 
-        // TC-013: Buka deposito 30 hari sebesar 100.000 (rate 5% p.a. -> proyeksi VRp411).
+        // TC-013: Buka deposito 30 hari sebesar 100.000 (rate 96% p.a. -> proyeksi VRp7.890).
         $deposit = app(OpenDepositAction::class)->execute(
             actor: $player->user,
             player: $player,
@@ -170,8 +170,9 @@ class BankingTest extends TestCase
 
         $wallet = app(ProvisionPlayerWalletAction::class)->execute($player);
         $this->assertSame(50000, (int) $wallet->fresh()->cached_balance);
-        $this->assertSame(411, (int) $deposit->projected_interest);
-        $this->assertSame('0.050000', (string) $deposit->annual_interest_rate);
+        $this->assertSame(7890, (int) $deposit->projected_interest);
+        $this->assertSame('0.960000', (string) $deposit->annual_interest_rate);
+        $this->assertSame(40, (int) $player->fresh()->total_xp);
         $this->assertSame('active', $deposit->status);
 
         // Ubah suku bunga produk deposit_30d menjadi 10% -> kontrak berjalan TIDAK boleh ikut berubah!
@@ -183,18 +184,18 @@ class BankingTest extends TestCase
         $this->assertSame(0, $beforeMaturity['matured_count']);
         $this->assertSame('active', $deposit->fresh()->status);
 
-        // TC-015: Saat jatuh tempo -> pokok 100.000 + bunga snapshot 411 = 100.411 kembali ke Wallet.
+        // TC-015: Saat jatuh tempo -> pokok 100.000 + bunga snapshot 7.890 = 107.890 kembali ke Wallet.
         $matured = app(ProcessMatureDepositsAction::class)->execute($openedAt->addDays(30));
         $this->assertSame(1, $matured['matured_count']);
-        $this->assertSame(411, $matured['total_interest_paid']);
-        $this->assertSame(150411, (int) $wallet->fresh()->cached_balance);
+        $this->assertSame(7890, $matured['total_interest_paid']);
+        $this->assertSame(157890, (int) $wallet->fresh()->cached_balance);
         $this->assertSame('matured', $deposit->fresh()->status);
-        $this->assertSame(411, (int) $deposit->fresh()->actual_interest);
+        $this->assertSame(7890, (int) $deposit->fresh()->actual_interest);
 
-        // Jalankan ulang job jatuh tempo -> idempotent, saldo tetap 150.411!
+        // Jalankan ulang job jatuh tempo -> idempotent, saldo tetap 157.890!
         $retry = app(ProcessMatureDepositsAction::class)->execute($openedAt->addDays(31));
         $this->assertSame(0, $retry['matured_count']);
-        $this->assertSame(150411, (int) $wallet->fresh()->cached_balance);
+        $this->assertSame(157890, (int) $wallet->fresh()->cached_balance);
 
         $this->assertDatabaseHas('notifications', [
             'user_id' => $player->user_id,
@@ -230,10 +231,21 @@ class BankingTest extends TestCase
         );
 
         // Deposito bunga rendah (2%) tidak boleh menghasilkan bunga penalti negatif -> floor 0%.
+        FinancialProduct::query()->create([
+            'family_id' => null,
+            'code' => 'deposit_10d_2pct',
+            'name' => 'Deposito 10 Hari Rendah',
+            'product_type' => 'deposit',
+            'annual_interest_rate' => '0.020000',
+            'tenor_days' => 10,
+            'min_amount' => 10000,
+            'max_amount' => null,
+            'is_active' => true,
+        ]);
         $lowRateDeposit = app(OpenDepositAction::class)->execute(
             actor: $player->user,
             player: $player,
-            tenorDays: 7,
+            tenorDays: 10,
             amount: 50000,
             clientIdempotencyKey: (string) Str::uuid(),
             openedAt: now()->subDays(3)->startOfMinute(),
@@ -304,7 +316,7 @@ class BankingTest extends TestCase
             ])
             ->assertSessionHasErrors('tenor_days');
 
-        // Nominal valid dengan upaya manipulasi suku bunga frontend -> tetap memakai snapshot produk 2% (tenor 7 hari).
+        // Nominal valid dengan upaya manipulasi suku bunga frontend -> tetap memakai snapshot produk 54% (tenor 7 hari).
         $this->actingAs($playerA->user)
             ->post('/play/finbank/deposits', [
                 'tenor_days' => 7,
@@ -315,7 +327,7 @@ class BankingTest extends TestCase
             ->assertRedirect();
 
         $depositA = Deposit::query()->where('player_id', $playerA->id)->firstOrFail();
-        $this->assertSame('0.020000', (string) $depositA->annual_interest_rate);
+        $this->assertSame('0.540000', (string) $depositA->annual_interest_rate);
 
         // Anak keluarga B tidak boleh menyentuh deposito anak keluarga A.
         $this->actingAs($playerB->user)

@@ -72,7 +72,7 @@ class EconomyAdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:100'],
             'tenor_days' => ['required', 'integer', 'min:1', 'max:365'],
-            'rate_percent' => ['required', 'numeric', 'min:0', 'max:50'],
+            'rate_percent' => ['required', 'numeric', 'min:0', 'max:200'],
             'min_amount' => ['required', 'integer', 'min:1', 'max:10000000'],
             'max_amount' => ['nullable', 'integer', 'gte:min_amount', 'max:100000000'],
         ], [
@@ -146,7 +146,7 @@ class EconomyAdminController extends Controller
         abort_if($product->family_id !== null, 403);
 
         $validated = $request->validate([
-            'rate_percent' => ['required', 'numeric', 'min:0', 'max:50'],
+            'rate_percent' => ['required', 'numeric', 'min:0', 'max:200'],
             'min_amount' => ['required', 'integer', 'min:1', 'max:10000000'],
             'max_amount' => ['nullable', 'integer', 'gte:min_amount', 'max:100000000'],
             'is_active' => ['required', 'boolean'],
@@ -251,7 +251,7 @@ class EconomyAdminController extends Controller
         $validated = $request->validate([
             'products' => ['required', 'array'],
             'products.*.id' => ['required', 'integer', 'exists:financial_products,id'],
-            'products.*.rate_percent' => ['required', 'numeric', 'min:0', 'max:50'],
+            'products.*.rate_percent' => ['required', 'numeric', 'min:0', 'max:200'],
             'products.*.min_amount' => ['required', 'integer', 'min:1', 'max:10000000'],
             'products.*.max_amount' => ['nullable', 'integer', 'gte:products.*.min_amount', 'max:100000000'],
             'products.*.is_active' => ['required', 'boolean'],

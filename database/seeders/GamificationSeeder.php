@@ -14,13 +14,13 @@ class GamificationSeeder extends Seeder
     public function run(): void
     {
         $xpRules = [
-            ['code' => 'lesson_completed', 'label' => 'Menyelesaikan pelajaran', 'xp_amount' => 10],
-            ['code' => 'quiz_completed', 'label' => 'Menyelesaikan dan lulus kuis', 'xp_amount' => 20],
-            ['code' => 'quiz_perfect_bonus', 'label' => 'Bonus nilai sempurna kuis', 'xp_amount' => 10],
-            ['code' => 'simulation_completed', 'label' => 'Menyelesaikan simulasi keuangan', 'xp_amount' => 25],
-            ['code' => 'quest_daily_completed', 'label' => 'Menyelesaikan misi harian', 'xp_amount' => 15],
-            ['code' => 'quest_weekly_completed', 'label' => 'Menyelesaikan misi mingguan', 'xp_amount' => 50],
-            ['code' => 'module_completed', 'label' => 'Menyelesaikan satu modul', 'xp_amount' => 100],
+            ['code' => 'lesson_completed', 'label' => 'Menyelesaikan pelajaran', 'xp_amount' => 25],
+            ['code' => 'quiz_completed', 'label' => 'Menyelesaikan dan lulus kuis', 'xp_amount' => 50],
+            ['code' => 'quiz_perfect_bonus', 'label' => 'Bonus nilai sempurna kuis', 'xp_amount' => 40],
+            ['code' => 'simulation_completed', 'label' => 'Menyelesaikan simulasi keuangan', 'xp_amount' => 40],
+            ['code' => 'quest_daily_completed', 'label' => 'Menyelesaikan misi harian', 'xp_amount' => 30],
+            ['code' => 'quest_weekly_completed', 'label' => 'Menyelesaikan misi mingguan', 'xp_amount' => 100],
+            ['code' => 'module_completed', 'label' => 'Menyelesaikan satu modul', 'xp_amount' => 75],
         ];
         foreach ($xpRules as $rule) {
             XpRule::query()->firstOrCreate(['code' => $rule['code']], [...$rule, 'is_active' => true]);
@@ -48,8 +48,8 @@ class GamificationSeeder extends Seeder
                 'frequency' => 'daily',
                 'rule_type' => 'complete_lesson',
                 'target_value' => 1,
-                'xp_reward' => 15,
-                'vrp_reward' => 0,
+                'xp_reward' => 30,
+                'vrp_reward' => 1500,
             ],
             [
                 'code' => 'daily_save_1',
@@ -58,8 +58,8 @@ class GamificationSeeder extends Seeder
                 'frequency' => 'daily',
                 'rule_type' => 'savings_deposit',
                 'target_value' => 1,
-                'xp_reward' => 15,
-                'vrp_reward' => 0,
+                'xp_reward' => 30,
+                'vrp_reward' => 2000,
             ],
             [
                 'code' => 'weekly_quiz_1',
@@ -68,8 +68,8 @@ class GamificationSeeder extends Seeder
                 'frequency' => 'weekly',
                 'rule_type' => 'pass_quiz',
                 'target_value' => 1,
-                'xp_reward' => 50,
-                'vrp_reward' => 0,
+                'xp_reward' => 80,
+                'vrp_reward' => 5000,
             ],
             [
                 'code' => 'weekly_save_2',
@@ -78,8 +78,8 @@ class GamificationSeeder extends Seeder
                 'frequency' => 'weekly',
                 'rule_type' => 'savings_deposit',
                 'target_value' => 2,
-                'xp_reward' => 50,
-                'vrp_reward' => 0,
+                'xp_reward' => 80,
+                'vrp_reward' => 5000,
             ],
             [
                 'code' => 'special_first_deposit',
@@ -88,8 +88,8 @@ class GamificationSeeder extends Seeder
                 'frequency' => 'special',
                 'rule_type' => 'open_deposit',
                 'target_value' => 1,
-                'xp_reward' => 40,
-                'vrp_reward' => 5000,
+                'xp_reward' => 100,
+                'vrp_reward' => 10000,
             ],
             [
                 'code' => 'special_first_module',
@@ -98,8 +98,8 @@ class GamificationSeeder extends Seeder
                 'frequency' => 'special',
                 'rule_type' => 'complete_module',
                 'target_value' => 1,
-                'xp_reward' => 60,
-                'vrp_reward' => 0,
+                'xp_reward' => 100,
+                'vrp_reward' => 5000,
             ],
         ];
         foreach ($quests as $quest) {

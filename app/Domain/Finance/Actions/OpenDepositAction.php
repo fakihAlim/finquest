@@ -11,6 +11,7 @@ use App\Domain\Finance\Models\FinancialTransaction;
 use App\Domain\Finance\Services\InterestCalculatorService;
 use App\Domain\Finance\Services\LedgerService;
 use App\Domain\Gamification\Services\AchievementService;
+use App\Domain\Gamification\Services\XpService;
 use App\Domain\Player\Models\PlayerProfile;
 use App\Domain\Quest\Services\QuestService;
 use App\Models\User;
@@ -24,6 +25,8 @@ use Illuminate\Validation\ValidationException;
 
 class OpenDepositAction
 {
+    public const OPEN_DEPOSIT_XP_BONUS = 40;
+
     public function __construct(
         private readonly ProvisionPlayerWalletAction $provisionWallet,
         private readonly EnsureFamilyEconomicSettingsAction $familySettings,
@@ -32,6 +35,7 @@ class OpenDepositAction
         private readonly AuditLogger $auditLogger,
         private readonly QuestService $questService,
         private readonly AchievementService $achievementService,
+        private readonly XpService $xpService,
     ) {}
 
     public function execute(
@@ -179,6 +183,14 @@ class OpenDepositAction
         }, 3);
 
         if ($wasCreated) {
+            $this->xpService->award(
+                player: $player,
+                amount: self::OPEN_DEPOSIT_XP_BONUS,
+                sourceType: Deposit::class,
+                sourceId: $deposit->id,
+                reason: "Bonus membuka Deposito {$deposit->tenor_days} hari",
+                idempotencyKey: "xp:deposit_open:{$deposit->id}",
+            );
             $this->questService->recordProgress($player, 'open_deposit');
             $this->achievementService->evaluateForPlayer($player);
         }

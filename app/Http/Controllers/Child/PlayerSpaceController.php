@@ -304,7 +304,8 @@ class PlayerSpaceController extends Controller
             'date' => $todayDate,
             'question' => $scenario['question'],
             'options' => $scenario['options'],
-            'xp_reward' => (int) config('finquest_daily_challenges.xp_reward', 10),
+            'xp_reward' => (int) config('finquest_daily_challenges.xp_reward', 25),
+            'submit_url' => route('play.daily-challenge.answer'),
             'answered' => $existing !== null,
         ];
 

@@ -187,12 +187,12 @@ class ChildExperienceFeaturesTest extends TestCase
             'created_by' => $parent->id,
         ]);
 
-        // Home: available_xp 150 vs total_xp 250, streak >= 1, daily challenge tanpa bocorkan correct_option.
+        // Home: available_xp 170 (250 + 20 bonus menabung - 100 redeem) vs total_xp 270, streak >= 1, daily challenge tanpa bocorkan correct_option.
         $this->actingAs($child->user)->get(route('play.home'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('player.total_xp', 250)
-                ->where('player.available_xp', 150)
+                ->where('player.total_xp', 270)
+                ->where('player.available_xp', 170)
                 ->where('streak.current_streak', 1)
                 ->where('dailyChallenge.answered', false)
                 ->missing('dailyChallenge.correct_option')
@@ -215,8 +215,8 @@ class ChildExperienceFeaturesTest extends TestCase
         $this->actingAs($child->user)->get(route('play.achievements.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('totalXp', 250)
-                ->where('availableXp', 150)
+                ->where('totalXp', 270)
+                ->where('availableXp', 170)
                 ->has('achievements.0.progress_percent'));
 
         // Jawab Tebak Pilihan Hari Ini dengan benar.
@@ -231,7 +231,7 @@ class ChildExperienceFeaturesTest extends TestCase
         $this->assertDatabaseHas('player_daily_challenges', [
             'player_id' => $child->id,
             'is_correct' => true,
-            'xp_awarded' => 10,
+            'xp_awarded' => 25,
         ]);
         $this->assertSame(1, PlayerDailyChallenge::query()->where('player_id', $child->id)->count());
 

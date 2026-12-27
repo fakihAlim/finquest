@@ -5,6 +5,7 @@ import ChildLayout from '@/Layouts/ChildLayout.vue';
 import FinBankTabs from '@/Components/FinBankTabs.vue';
 import LandmarkHeader from '@/Components/LandmarkHeader.vue';
 import GrowthChart from '@/Components/GrowthChart.vue';
+import MoneyInput from '@/Components/MoneyInput.vue';
 
 const props = defineProps({
     wallet: { type: Object, required: true },
@@ -126,7 +127,12 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
         </LandmarkHeader>
 
         <section class="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
-            <h2 class="text-lg font-bold text-[var(--color-ink)]">Buka Deposito Baru</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-[var(--color-ink)]">Buka Deposito Baru</h2>
+                <span class="rounded-full bg-[var(--color-accent-soft)] px-3 py-1 text-xs font-extrabold text-[var(--color-accent)]">
+                    Bonus +40 XP setiap deposito baru
+                </span>
+            </div>
 
             <div v-if="!allowChildDeposits" class="mt-4 rounded-xl bg-[var(--color-danger-soft)] p-4 text-sm text-[var(--color-danger)]">
                 Pembukaan deposito baru sedang dinonaktifkan oleh orang tuamu.
@@ -181,15 +187,12 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                                 Semua Saldo
                             </button>
                         </div>
-                        <input
+                        <MoneyInput
                             id="deposit_amount"
                             v-model="form.amount"
-                            type="number"
-                            min="1"
-                            step="1"
-                            placeholder="Contoh: 100000"
+                            placeholder="Contoh: 100.000"
                             required
-                            class="mt-2 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] px-3.5 text-sm tabular-nums"
+                            input-class="mt-2 block min-h-[44px] w-full rounded-xl border border-[var(--color-line)] bg-white px-3.5 text-sm tabular-nums"
                         />
                         <p v-if="form.errors.amount" role="alert" class="mt-1 text-xs font-medium text-[var(--color-danger)]">
                             {{ form.errors.amount }}

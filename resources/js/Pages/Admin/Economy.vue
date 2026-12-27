@@ -2,6 +2,7 @@
 import { reactive, ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
+import MoneyInput from '@/Components/MoneyInput.vue';
 
 const props = defineProps({
     products: { type: Array, required: true },
@@ -106,17 +107,17 @@ const saveAll = () => {
                 </div>
                 <div>
                     <label for="adm_rate" class="block text-xs font-semibold">Bunga (% p.a.)</label>
-                    <input id="adm_rate" v-model="createForm.rate_percent" type="number" step="0.1" min="0" max="50" required class="mt-1 min-h-[40px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
+                    <input id="adm_rate" v-model="createForm.rate_percent" type="number" step="0.1" min="0" max="200" required class="mt-1 min-h-[40px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
                     <p v-if="createForm.errors.rate_percent" role="alert" class="mt-1 text-xs text-[var(--color-danger)]">{{ createForm.errors.rate_percent }}</p>
                 </div>
                 <div>
                     <label for="adm_min" class="block text-xs font-semibold">Min. VRp</label>
-                    <input id="adm_min" v-model="createForm.min_amount" type="number" min="1" required class="mt-1 min-h-[40px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
+                    <MoneyInput id="adm_min" v-model="createForm.min_amount" required input-class="mt-1 min-h-[40px] w-full rounded-xl border border-[var(--color-line)] bg-white px-3 text-sm tabular-nums" />
                     <p v-if="createForm.errors.min_amount" role="alert" class="mt-1 text-xs text-[var(--color-danger)]">{{ createForm.errors.min_amount }}</p>
                 </div>
                 <div>
                     <label for="adm_max" class="block text-xs font-semibold">Maks. (opsional)</label>
-                    <input id="adm_max" v-model="createForm.max_amount" type="number" min="1" placeholder="Tanpa batas" class="mt-1 min-h-[40px] w-full rounded-xl border border-[var(--color-line)] px-3 text-sm tabular-nums" />
+                    <MoneyInput id="adm_max" v-model="createForm.max_amount" placeholder="Tanpa batas" input-class="mt-1 min-h-[40px] w-full rounded-xl border border-[var(--color-line)] bg-white px-3 text-sm tabular-nums" />
                     <p v-if="createForm.errors.max_amount" role="alert" class="mt-1 text-xs text-[var(--color-danger)]">{{ createForm.errors.max_amount }}</p>
                 </div>
                 <div class="sm:col-span-2 lg:col-span-6">
@@ -152,13 +153,13 @@ const saveAll = () => {
                                     {{ p.tenor_days ? `${p.tenor_days} hari` : 'Fleksibel' }}
                                 </td>
                                 <td class="py-3 pr-4">
-                                    <input v-model="productState[p.id].rate_percent" type="number" step="0.1" min="0" max="50" class="w-24 min-h-[38px] rounded-lg border border-[var(--color-line)] px-2 text-sm tabular-nums" />
+                                    <input v-model="productState[p.id].rate_percent" type="number" step="0.1" min="0" max="200" class="w-24 min-h-[38px] rounded-lg border border-[var(--color-line)] px-2 text-sm tabular-nums" />
                                 </td>
                                 <td class="py-3 pr-4">
-                                    <input v-model="productState[p.id].min_amount" type="number" min="1" class="w-28 min-h-[38px] rounded-lg border border-[var(--color-line)] px-2 text-sm tabular-nums" />
+                                    <MoneyInput v-model="productState[p.id].min_amount" input-class="w-28 min-h-[38px] rounded-lg border border-[var(--color-line)] bg-white px-2 text-sm tabular-nums" />
                                 </td>
                                 <td class="py-3 pr-4">
-                                    <input v-model="productState[p.id].max_amount" type="number" min="1" placeholder="-" class="w-28 min-h-[38px] rounded-lg border border-[var(--color-line)] px-2 text-sm tabular-nums" />
+                                    <MoneyInput v-model="productState[p.id].max_amount" placeholder="-" input-class="w-28 min-h-[38px] rounded-lg border border-[var(--color-line)] bg-white px-2 text-sm tabular-nums" />
                                 </td>
                                 <td class="py-3">
                                     <input v-model="productState[p.id].is_active" type="checkbox" class="h-4 w-4 accent-[var(--color-brand)]" />

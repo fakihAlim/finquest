@@ -60,7 +60,7 @@ class UxAndHardeningTest extends TestCase
         $lesson = $module->lessons->first();
 
         $completeRes = $this->actingAs($player->user)->post("/play/learning/lessons/{$lesson->id}/complete");
-        $completeRes->assertSessionHas('success', fn (string $msg) => str_contains($msg, '+10 XP'));
+        $completeRes->assertSessionHas('success', fn (string $msg) => str_contains($msg, '+25 XP'));
 
         $quiz = $module->quizzes->first();
         $answers = [];
@@ -68,7 +68,7 @@ class UxAndHardeningTest extends TestCase
             $answers[$q->id] = $q->correct_option;
         }
         $quizRes = $this->actingAs($player->user)->post("/play/learning/quizzes/{$quiz->id}/submit", ['answers' => $answers]);
-        $quizRes->assertSessionHas('success', fn (string $msg) => str_contains($msg, '+30 XP'));
+        $quizRes->assertSessionHas('success', fn (string $msg) => str_contains($msg, '+90 XP'));
 
         // Orang tua menerima notifikasi kelulusan kuis.
         $this->assertDatabaseHas('notifications', [

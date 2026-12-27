@@ -91,7 +91,7 @@ class FamilyInsightsController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:100'],
             'tenor_days' => ['required', 'integer', 'min:1', 'max:365'],
-            'rate_percent' => ['required', 'numeric', 'min:0', 'max:50'],
+            'rate_percent' => ['required', 'numeric', 'min:0', 'max:200'],
             'min_amount' => ['required', 'integer', 'min:1', 'max:10000000'],
             'max_amount' => ['nullable', 'integer', 'gte:min_amount', 'max:100000000'],
         ], [
@@ -167,7 +167,7 @@ class FamilyInsightsController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:100'],
-            'rate_percent' => ['required', 'numeric', 'min:0', 'max:50'],
+            'rate_percent' => ['required', 'numeric', 'min:0', 'max:200'],
             'min_amount' => ['required', 'integer', 'min:1', 'max:10000000'],
             'max_amount' => ['nullable', 'integer', 'gte:min_amount', 'max:100000000'],
             'is_active' => ['required', 'boolean'],
